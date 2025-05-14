@@ -1,3 +1,4 @@
+import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
 import 'package:flutter/material.dart';
 
@@ -14,8 +15,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Filmexplore',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(
+      theme: ThemeData.dark().copyWith(
         useMaterial3: true,
+        scaffoldBackgroundColor: ProjectColors.scaffoldBgColor,
+
+        appBarTheme:AppBarTheme(
+          centerTitle: true
+        ),
+        
       ),
       home: const MainpageView()
     );
