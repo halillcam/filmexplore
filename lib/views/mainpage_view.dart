@@ -1,4 +1,5 @@
-import 'package:carousel_slider/carousel_slider.dart';
+import 'package:filmexplore/widgets/movies_slider.dart';
+import 'package:filmexplore/widgets/trending_Slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -15,7 +16,8 @@ class _MainpageViewState extends State<MainpageView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Filmexplore',style: TextStyle(fontSize: 20),
+          'Filmexplore',
+          style: TextStyle(fontSize: 20),
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
@@ -32,33 +34,31 @@ class _MainpageViewState extends State<MainpageView> {
                 style: GoogleFonts.aBeeZee(fontSize: 25),
               ),
               SizedBox(
-                height: 16,
+                height: 32,
+              ),
+              TrendingSlider(),
+              SizedBox(
+                height: 32,
+              ),
+              Text(
+                "Top rated Movies",
+                style: GoogleFonts.aBeeZee(fontSize: 25),
               ),
               SizedBox(
-                width: double.infinity,
-                child: CarouselSlider.builder(
-                  itemCount: 10,
-                  options: CarouselOptions(
-                    height: 300,
-                    autoPlay: true,
-                    viewportFraction: 0.55,
-                    enlargeCenterPage: true,
-                    pageSnapping: true,
-                    autoPlayCurve: Curves.fastOutSlowIn,
-                    autoPlayAnimationDuration: Duration(seconds: 1),
-                  ),
-                  itemBuilder: (context, itemIndex, pageViewIndex) {
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 300,
-                        height: 300,
-                        color: Colors.orange,
-                      ),
-                    );
-                  },
-                ),
-              )
+                height: 32,
+              ),
+              MoviesSlider(),
+              SizedBox(
+                height: 32,
+              ),
+              Text(
+                "Upcoming Movies",
+                style: GoogleFonts.aBeeZee(fontSize: 25),
+              ),
+              SizedBox(
+                height: 32,
+              ),
+             MoviesSlider(),
             ],
           ),
         ),
@@ -66,3 +66,7 @@ class _MainpageViewState extends State<MainpageView> {
     );
   }
 }
+
+
+
+
