@@ -1,5 +1,8 @@
+import 'package:filmexplore/models/movie.dart';
+import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/widgets/movies_slider.dart';
 import 'package:filmexplore/widgets/trending_Slider.dart';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -11,6 +14,41 @@ class MainpageView extends StatefulWidget {
 }
 
 class _MainpageViewState extends State<MainpageView> {
+  //my dio codes
+  /* late final IMovieService _movieService;
+  List<MovieDBService>? _items;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _movieService = MovieService();
+    getServiceItems();
+  }
+
+  void changeLoading() {
+    setState(() {
+      _isLoading = !_isLoading; // tersini yap demektir yani true at
+    });
+  }
+
+  Future<void> getServiceItems() async {
+    changeLoading();
+    _items = await _movieService.getItemToService();
+  }*/
+
+  late Future<List<Movie>?> trendingMovies;
+  late Future<List<Movie>?> topRatedMovies;
+  late Future<List<Movie>?> upComingMovies;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    trendingMovies = Api().getTrendingMovies();
+    topRatedMovies = Api().getTopRatedMovies();
+    upComingMovies = Api().getUpcomingMovies();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,7 +74,25 @@ class _MainpageViewState extends State<MainpageView> {
               SizedBox(
                 height: 32,
               ),
-              TrendingSlider(),
+              SizedBox(
+                  child: FutureBuilder(
+                      future: trendingMovies,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(
+                            child: Text(snapshot.error.toString()),
+                          );
+                        } else if (snapshot.hasData) {
+                          final data = snapshot.data;
+                          return TrendingSlider(
+                            snapshot: snapshot,
+                          );
+                        } else {
+                          return Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                      })),
               SizedBox(
                 height: 32,
               ),
@@ -47,7 +103,25 @@ class _MainpageViewState extends State<MainpageView> {
               SizedBox(
                 height: 32,
               ),
-              MoviesSlider(),
+              SizedBox(
+                  child: FutureBuilder(
+                      future: topRatedMovies,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(
+                            child: Text(snapshot.error.toString()),
+                          );
+                        } else if (snapshot.hasData) {
+                          final data = snapshot.data;
+                          return MoviesSlider(
+                            snapshot: snapshot,
+                          );
+                        } else {
+                          return Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                      })),
               SizedBox(
                 height: 32,
               ),
@@ -58,7 +132,25 @@ class _MainpageViewState extends State<MainpageView> {
               SizedBox(
                 height: 32,
               ),
-             MoviesSlider(),
+              SizedBox(
+                  child: FutureBuilder(
+                      future: upComingMovies,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(
+                            child: Text(snapshot.error.toString()),
+                          );
+                        } else if (snapshot.hasData) {
+                          final data = snapshot.data;
+                          return MoviesSlider(
+                            snapshot: snapshot,
+                          );
+                        } else {
+                          return Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                      })),
             ],
           ),
         ),
@@ -66,7 +158,3 @@ class _MainpageViewState extends State<MainpageView> {
     );
   }
 }
-
-
-
-
