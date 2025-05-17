@@ -1,9 +1,11 @@
+import 'package:filmexplore/views/details_screen.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
 
 class MoviesSlider extends StatelessWidget {
   const MoviesSlider({
-    super.key, required this.snapshot,
+    super.key,
+    required this.snapshot,
   });
   final AsyncSnapshot snapshot;
   @override
@@ -18,15 +20,25 @@ class MoviesSlider extends StatelessWidget {
           itemBuilder: (context, index) {
             return Padding(
               padding: const EdgeInsets.all(8.0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  height: 200,
-                  width: 150,
-                  child: Image.network(
-                    filterQuality: FilterQuality.high,
-                    fit: BoxFit.cover,
-                    '${Constant.imagePath}${snapshot.data![index].posterPath}'
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => DetailsScreen(
+                        movie: snapshot.data[index],
+                      ),
+                    ),
+                  );
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    height: 200,
+                    width: 150,
+                    child: Image.network(
+                        filterQuality: FilterQuality.high,
+                        fit: BoxFit.cover,
+                        '${Constant.imagePath}${snapshot.data![index].posterPath}'),
                   ),
                 ),
               ),
