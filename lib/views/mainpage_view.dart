@@ -1,5 +1,6 @@
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
+import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/movies_slider.dart';
 import 'package:filmexplore/widgets/trending_Slider.dart';
 
@@ -53,6 +54,13 @@ class _MainpageViewState extends State<MainpageView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          IconButton(
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (context) => CalendarView()));
+              },
+              icon: SizedBox.shrink(child: Icon(Icons.calendar_month_rounded)))
+        ],
         title: const Text(
           'Filmexplore',
           style: TextStyle(fontSize: 20),

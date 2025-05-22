@@ -1,6 +1,5 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
-import 'package:filmexplore/widgets/back_button.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -108,7 +107,19 @@ class DetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                  )
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  ElevatedButton(
+                      onPressed: () {
+                        showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime(2030));
+                      },
+                      child: Text("Add to Calendar")),
                 ],
               ),
             ),
