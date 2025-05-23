@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:filmexplore/Services/moviedb.dart';
 import 'package:dio/dio.dart';
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/widgets/constant.dart';

@@ -30,15 +30,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-    #view
+
   carousel_slider: ^5.0.0
-  #service
+
   dio: ^5.8.0+1
   http: ^1.4.0
-  #fonts
-  google_fonts: ^6.2.1
 
-  #cache
+  google_fonts: ^6.2.1
 
   shared_preferences: ^2.5.3
   # The following adds the Cupertino Icons font to your application.
