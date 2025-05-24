@@ -380,7 +380,7 @@ class _MainpageViewState extends State<MainpageView> {
           children: [
             _buildSection('Trend Filmler', trendingMovies, TrendingSlider.new),
             SizedBox(height: 32),
-            _buildSection('En Beğenilen Filmler', topRatedMovies, MoviesSlider.new),
+            _buildSection('En Begenilen Filmler', topRatedMovies, MoviesSlider.new),
             SizedBox(height: 32),
             _buildSection('Yakında çıkacak filmler', upComingMovies, MoviesSlider.new),
           ],
