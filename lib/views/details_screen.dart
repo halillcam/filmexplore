@@ -206,6 +206,7 @@ class DetailsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: _getRatingColor(movie.voteAverage!)),
           borderRadius: BorderRadius.circular(12),
+          // ignore: deprecated_member_use
           color: _getRatingColor(movie.voteAverage!).withOpacity(0.1),
         ),
         child: Column(
