@@ -5,11 +5,11 @@ import 'dart:convert';
 
 class Api {
   static const _trendingUrl =
-      'https://api.themoviedb.org/3/trending/movie/day?api_key=${Constant.apiKey}&language=tr';
+      'https://api.themoviedb.org/3/trending/movie/day?api_key=${Constant.apiKey}&language=${ProjectLanguages.trLanguage}';
   static const _topRatedUrl =
-      'https://api.themoviedb.org/3/movie/top_rated?api_key=${Constant.apiKey}&language=tr';
+      'https://api.themoviedb.org/3/movie/top_rated?api_key=${Constant.apiKey}&language=${ProjectLanguages.trLanguage}';
   static const _upComingUrl =
-      'https://api.themoviedb.org/3/movie/upcoming?api_key=${Constant.apiKey}&language=tr';
+      'https://api.themoviedb.org/3/movie/upcoming?api_key=${Constant.apiKey}&language=${ProjectLanguages.trLanguage}';
 
   Future<List<Movie>?> getTrendingMovies() async {
     final response = await http.get(Uri.parse(_trendingUrl));
@@ -54,4 +54,8 @@ class Api {
   }
 }
 
-// dio api
+// LANGUAGES
+class ProjectLanguages {
+  static const String trLanguage = 'tr';
+  static const String engLanguage = 'en';
+}
