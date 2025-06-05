@@ -425,7 +425,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: movie.isWatched ? Colors.grey[600] : Colors.black,
+                                    color: movie.isWatched ? Colors.grey[600] : Colors.blue,
                                     decoration: movie.isWatched ? TextDecoration.lineThrough : null,
                                   ),
                                 ),

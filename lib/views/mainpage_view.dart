@@ -139,6 +139,7 @@ class _MainpageViewState extends State<MainpageView> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
+      leading: IconButton(onPressed: () {}, icon: Icon(Icons.more_horiz_outlined)),
       actions: [
         IconButton(
           onPressed: _toggleSearch,
@@ -152,7 +153,12 @@ class _MainpageViewState extends State<MainpageView> {
           icon: Icon(Icons.calendar_month_rounded),
         ),
       ],
-      title: _isSearching ? _buildSearchField() : Text('Filmexplore'),
+      title: _isSearching
+          ? _buildSearchField()
+          : Text(
+              'Filmexplore',
+              style: GoogleFonts.aBeeZee(),
+            ),
       elevation: 0,
       backgroundColor: Colors.transparent,
     );
@@ -380,7 +386,7 @@ class _MainpageViewState extends State<MainpageView> {
           children: [
             _buildSection('Trend Filmler', trendingMovies, TrendingSlider.new),
             SizedBox(height: 32),
-            _buildSection('En Begenilen Filmler', topRatedMovies, MoviesSlider.new),
+            _buildSection('Populer Filmler', topRatedMovies, MoviesSlider.new),
             SizedBox(height: 32),
             _buildSection('Yakında çıkacak filmler', upComingMovies, MoviesSlider.new),
           ],
