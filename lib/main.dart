@@ -1,6 +1,4 @@
 import 'package:filmexplore/colors.dart';
-import 'package:filmexplore/demos/calendar_demo.dart';
-import 'package:filmexplore/demos/demo_view/demo_view.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
 import 'package:flutter/material.dart';
 
