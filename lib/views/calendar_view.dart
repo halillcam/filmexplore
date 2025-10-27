@@ -1,3 +1,4 @@
+import 'package:filmexplore/models/schedule_model.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,7 +10,7 @@ class CalendarView extends StatefulWidget {
 }
 
 class _CalendarViewState extends State<CalendarView> with TickerProviderStateMixin {
-  List<MovieSchedule> scheduledMovies = [];
+  List<ScheduleModel> scheduledMovies = [];
   bool isLoading = true;
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
@@ -36,7 +37,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
   Future<void> _loadScheduledMovies() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      List<MovieSchedule> movies = [];
+      List<ScheduleModel> movies = [];
 
       // SharedPreferences'tan tüm key'leri al
       Set<String> keys = prefs.getKeys();
@@ -58,7 +59,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
             bool isWatched = prefs.getBool('movie_watched_$movieKey') ?? false;
 
             if (movieTitle != null) {
-              movies.add(MovieSchedule(
+              movies.add(ScheduleModel(
                 movieKey: movieKey,
                 title: movieTitle,
                 posterPath: moviePoster,
@@ -401,10 +402,10 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                             fit: BoxFit.cover,
                                             errorBuilder: (context, error, stackTrace) {
                                               return Container(
-                                                color: Colors.grey[300],
+                                                color: Colors.transparent,
                                                 child: Icon(
                                                   Icons.movie,
-                                                  color: Colors.grey[600],
+                                                  color: Colors.transparent,
                                                   size: 30,
                                                 ),
                                               );
@@ -523,7 +524,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                     duration: Duration(milliseconds: 200),
                                     padding: EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: movie.isWatched ? Colors.green : Colors.grey[300],
+                                      color: movie.isWatched ? Colors.green : Colors.black,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Icon(
@@ -546,7 +547,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
 }
 
 // Film takvim modeli - Movie sınıfına uygun
-class MovieSchedule {
+/*class MovieSchedule {
   final String movieKey; // Unique key olarak title'ın hash'i kullanılacak
   final String title;
   final String? posterPath;
@@ -566,4 +567,4 @@ class MovieSchedule {
     required this.scheduledDate,
     this.isWatched = false,
   });
-}
+}*/

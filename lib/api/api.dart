@@ -17,7 +17,7 @@ class Api {
       final decodeData = json.decode(response.body)['results'] as List;
       return decodeData.map((movie) => Movie.fromJson(movie)).toList();
     } else {
-      throw Exception('Siktir git');
+      throw Exception('ss');
     }
   }
 
@@ -27,7 +27,7 @@ class Api {
       final decodeData = json.decode(response.body)['results'] as List;
       return decodeData.map((movie) => Movie.fromJson(movie)).toList();
     } else {
-      throw Exception('Siktir git');
+      throw Exception('hata');
     }
   }
 
@@ -37,7 +37,7 @@ class Api {
       final decodeData = json.decode(response.body)['results'] as List;
       return decodeData.map((movie) => Movie.fromJson(movie)).toList();
     } else {
-      throw Exception('Siktir git');
+      throw Exception('hata');
     }
   }
 
