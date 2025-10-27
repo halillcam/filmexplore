@@ -37,16 +37,6 @@ class DetailsScreen extends StatelessWidget {
         icon: Icon(Icons.arrow_back_ios, color: Colors.white),
         onPressed: () => Navigator.pop(context),
       ),
-      title: Text(
-        movie.title ?? 'Film Detayı',
-        style: GoogleFonts.belleza(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
     );
   }
 
@@ -147,7 +137,7 @@ class DetailsScreen extends StatelessWidget {
       style: GoogleFonts.belleza(
         fontSize: 28,
         fontWeight: FontWeight.bold,
-        color: Colors.white,
+        color: Colors.amber,
       ),
       textAlign: TextAlign.center,
     );
@@ -392,7 +382,7 @@ class DetailsScreen extends StatelessWidget {
           ],
         ),
         backgroundColor: Colors.green,
-        duration: Duration(seconds: 3),
+        duration: Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
