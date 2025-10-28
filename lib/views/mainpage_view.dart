@@ -157,7 +157,7 @@ class _MainpageViewState extends State<MainpageView> {
           ? _buildSearchField()
           : Text(
               'Filmexplore',
-              style: GoogleFonts.aBeeZee(),
+              style: GoogleFonts.alkatra(color: Colors.red),
             ),
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -402,7 +402,7 @@ class _MainpageViewState extends State<MainpageView> {
       children: [
         Text(
           title,
-          style: GoogleFonts.aBeeZee(fontSize: 25),
+          style: GoogleFonts.aBeeZee(fontSize: 25, color: Colors.amber),
         ),
         SizedBox(height: 32),
         FutureBuilder(

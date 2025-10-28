@@ -16,8 +16,7 @@ class MyApp extends StatelessWidget {
         title: 'Filmexplore',
         debugShowCheckedModeBanner: false,
         theme: ThemeData.dark().copyWith(
-          useMaterial3: true,
-          scaffoldBackgroundColor: ProjectColors.scaffoldBgColor,
+          scaffoldBackgroundColor: ProjectColors.blackColor,
           appBarTheme: AppBarTheme(centerTitle: true),
         ),
         home: const MainpageView());
