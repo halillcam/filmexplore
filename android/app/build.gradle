@@ -17,12 +17,12 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8
+        jvmTarget = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -36,22 +36,34 @@ android {
         versionName = flutter.versionName
     }
 
-    
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            release {
+        debug {
+            keyAlias = keystorePropertiesFile.exists() ? keystoreProperties['keyAlias'] ?: 'androiddebugkey' : 'androiddebugkey'
+            keyPassword = keystorePropertiesFile.exists() ? keystoreProperties['keyPassword'] ?: 'android' : 'android'
+            storeFile = keystorePropertiesFile.exists() && keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : file("${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword = keystorePropertiesFile.exists() ? keystoreProperties['storePassword'] ?: 'android' : 'android'
+        }
+        release {
+            if (keystorePropertiesFile.exists()) {
                 keyAlias = keystoreProperties['keyAlias']
-                keyPassword = keystoreProperties['keyPassword'] 
+                keyPassword = keystoreProperties['keyPassword']
                 storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
                 storePassword = keystoreProperties['storePassword']
+            } else {
+                // Fallback to debug keystore if release keystore not configured
+                keyAlias = keystoreProperties['keyAlias'] ?: 'androiddebugkey'
+                keyPassword = keystoreProperties['keyPassword'] ?: 'android'
+                storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : file("${System.getProperty('user.home')}/.android/debug.keystore")
+                storePassword = keystoreProperties['storePassword'] ?: 'android'
             }
         }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.debug
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.release
         }
     }

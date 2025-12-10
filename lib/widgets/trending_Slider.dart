@@ -1,4 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/details_screen.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
@@ -16,13 +17,13 @@ class TrendingSlider extends StatelessWidget {
       child: CarouselSlider.builder(
         itemCount: snapshot.data.length,
         options: CarouselOptions(
-          height: 300,
+          height: 320,
           autoPlay: true,
-          viewportFraction: 0.55,
+          viewportFraction: 0.58,
           enlargeCenterPage: true,
           pageSnapping: true,
           autoPlayCurve: Curves.fastOutSlowIn,
-          autoPlayAnimationDuration: Duration(seconds: 1),
+          autoPlayAnimationDuration: const Duration(seconds: 1),
         ),
         itemBuilder: (context, itemIndex, pageViewIndex) {
           return GestureDetector(
@@ -36,14 +37,32 @@ class TrendingSlider extends StatelessWidget {
               );
             },
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 300,
-                height: 300,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: ProjectColors.border, width: 1.2),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 3)),
+                  ],
+                ),
                 child: Image.network(
-                    filterQuality: FilterQuality.high,
-                    fit: BoxFit.cover,
-                    '${Constant.imagePath}${snapshot.data[itemIndex].posterPath}'),
+                  '${Constant.imagePath}${snapshot.data[itemIndex].posterPath}',
+                  filterQuality: FilterQuality.high,
+                  fit: BoxFit.cover,
+                  width: 320,
+                  height: 320,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: ProjectColors.surfaceHigh,
+                    child: const Icon(Icons.broken_image,
+                        color: ProjectColors.textSecondary, size: 50),
+                  ),
+                ),
               ),
             ),
           );

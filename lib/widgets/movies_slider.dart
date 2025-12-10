@@ -1,3 +1,4 @@
+import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/details_screen.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
@@ -11,15 +12,15 @@ class MoviesSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 200,
+      height: 220,
       width: double.infinity,
       child: ListView.builder(
           scrollDirection: Axis.horizontal,
-          physics: BouncingScrollPhysics(),
+          physics: const BouncingScrollPhysics(),
           itemCount: snapshot.data.length,
           itemBuilder: (context, index) {
             return Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               child: GestureDetector(
                 onTap: () {
                   Navigator.of(context).push(
@@ -30,15 +31,33 @@ class MoviesSlider extends StatelessWidget {
                     ),
                   );
                 },
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    height: 200,
-                    width: 150,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: ProjectColors.border, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 3)),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
                     child: Image.network(
-                        filterQuality: FilterQuality.high,
-                        fit: BoxFit.cover,
-                        '${Constant.imagePath}${snapshot.data![index].posterPath}'),
+                      '${Constant.imagePath}${snapshot.data![index].posterPath}',
+                      filterQuality: FilterQuality.high,
+                      fit: BoxFit.cover,
+                      height: 220,
+                      width: 150,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: ProjectColors.surfaceHigh,
+                        child: const Icon(Icons.broken_image,
+                            color: ProjectColors.textSecondary, size: 40),
+                      ),
+                    ),
                   ),
                 ),
               ),

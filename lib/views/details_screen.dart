@@ -1,5 +1,6 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
+import 'package:filmexplore/utility/colors.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
@@ -16,11 +17,55 @@ class DetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: _buildAppBar(context),
       body: _buildBody(context),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              ProjectColors.scaffoldBgColor,
+              ProjectColors.surface,
+              ProjectColors.surfaceHigh,
+            ],
+          ),
+        ),
+        child: _buildBody(context),
+      ),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                ProjectColors.scaffoldBgColor,
+                ProjectColors.surface,
+                ProjectColors.surfaceHigh,
+              ],
+            ),
+          ),
+          child: _buildBody(context),
+        ),
     );
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
+      title: Text(
+        "${movie.title}",
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: ProjectColors.textPrimary,
+        ),
+      ),
+        title: Text(
+          "${movie.title}",
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
       actions: [
         IconButton(
             onPressed: () {
@@ -35,6 +80,12 @@ class DetailsScreen extends StatelessWidget {
       elevation: 0,
       leading: IconButton(
         icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+            icon: const Icon(Icons.calendar_month_outlined, color: ProjectColors.textPrimary))
+      ],
+      backgroundColor: ProjectColors.surface,
+      elevation: 0.5,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
         onPressed: () => Navigator.pop(context),
       ),
     );
@@ -85,7 +136,7 @@ class DetailsScreen extends StatelessWidget {
 
   Widget _buildPosterPlaceholder() {
     return Container(
-      color: Colors.grey[800],
+      color: ProjectColors.surfaceHigh,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -134,10 +185,10 @@ class DetailsScreen extends StatelessWidget {
   Widget _buildMovieTitle() {
     return Text(
       movie.title ?? 'Bilinmeyen Film',
-      style: GoogleFonts.belleza(
+      style: GoogleFonts.plusJakartaSans(
         fontSize: 28,
-        fontWeight: FontWeight.bold,
-        color: Colors.amber,
+        fontWeight: FontWeight.w800,
+        color: ProjectColors.textPrimary,
       ),
       textAlign: TextAlign.center,
     );
@@ -156,11 +207,18 @@ class DetailsScreen extends StatelessWidget {
   Widget _buildStatCard(String label, String value) {
     return Flexible(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[600]!),
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.grey[900]?.withOpacity(0.5),
+          gradient: const LinearGradient(
+            colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: ProjectColors.border, width: 1.2),
+          boxShadow: const [
+            BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
+          ],
         ),
         child: Column(
           children: [
@@ -169,17 +227,17 @@ class DetailsScreen extends StatelessWidget {
               style: GoogleFonts.roboto(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: Colors.white70,
+                color: ProjectColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
               value,
               style: GoogleFonts.roboto(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: ProjectColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -196,8 +254,14 @@ class DetailsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: _getRatingColor(movie.voteAverage!)),
           borderRadius: BorderRadius.circular(12),
-          // ignore: deprecated_member_use
-          color: _getRatingColor(movie.voteAverage!).withOpacity(0.1),
+          color: _getRatingColor(movie.voteAverage!).withOpacity(0.15),
+          boxShadow: [
+            BoxShadow(
+              color: _getRatingColor(movie.voteAverage!).withOpacity(0.18),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           children: [
@@ -206,25 +270,21 @@ class DetailsScreen extends StatelessWidget {
               style: GoogleFonts.roboto(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: Colors.white70,
+                color: ProjectColors.textSecondary,
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.star,
-                  color: Colors.amber,
-                  size: 16,
-                ),
-                SizedBox(width: 4),
+                const Icon(Icons.star, color: ProjectColors.ratingColor, size: 16),
+                const SizedBox(width: 4),
                 Text(
                   "${movie.voteAverage!.toStringAsFixed(1)}/10",
                   style: GoogleFonts.roboto(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: ProjectColors.textPrimary,
                   ),
                 ),
               ],
@@ -241,34 +301,27 @@ class DetailsScreen extends StatelessWidget {
       children: [
         Text(
           'Özet',
-          style: GoogleFonts.openSans(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: ProjectColors.textPrimary,
           ),
         ),
-        SizedBox(height: 8),
-        Divider(color: Colors.grey[600]),
-        SizedBox(height: 16),
+        const SizedBox(height: 8),
+        Divider(color: ProjectColors.border),
+        const SizedBox(height: 16),
         Text(
           movie.overview ?? 'Bu film için özet bilgisi bulunmamaktadır.',
           style: GoogleFonts.roboto(
             fontSize: 16,
             fontWeight: FontWeight.w400,
-            color: Colors.white,
+            color: ProjectColors.textSecondary,
             height: 1.5,
           ),
           textAlign: TextAlign.justify,
         ),
       ],
     );
-  }
-
-  Widget _buildActionButton(BuildContext context) {
-    return Center(
-      child: ElevatedButton.icon(
-        onPressed: () => _showDatePicker(context),
-        icon: Icon(Icons.calendar_today, color: Colors.white),
         label: Text(
           'Takvime Ekle',
           style: TextStyle(
@@ -277,23 +330,31 @@ class DetailsScreen extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        style: ElevatedButton.styleFrom(
+<<<<<<< HEAD
           backgroundColor: Colors.blue[700],
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 4,
-        ),
-      ),
+=======
+          backgroundColor: ProjectColors.primary,
+>>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
+                      color: ProjectColors.textSecondary,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.justify,
+                  ),
+                ],
+              );
     );
   }
 
   Color _getRatingColor(double rating) {
+<<<<<<< HEAD
     if (rating >= 7.0) return Colors.green;
     if (rating >= 5.0) return Colors.orange;
     return Colors.red;
+=======
+    if (rating >= 7.5) return ProjectColors.success;
+    if (rating >= 6.0) return ProjectColors.warning;
+    return ProjectColors.danger;
+>>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
   }
 
   Future<void> _showDatePicker(BuildContext context) async {
@@ -310,9 +371,15 @@ class DetailsScreen extends StatelessWidget {
           return Theme(
             data: Theme.of(context).copyWith(
               colorScheme: ColorScheme.dark(
+<<<<<<< HEAD
                 primary: Colors.blue,
                 onPrimary: Colors.white,
                 surface: Colors.grey[900]!,
+=======
+                primary: ProjectColors.primary,
+                onPrimary: Colors.white,
+                surface: ProjectColors.surfaceHigh,
+>>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
                 onSurface: Colors.white,
               ),
             ),
@@ -373,6 +440,8 @@ class DetailsScreen extends StatelessWidget {
           children: [
             Icon(Icons.check_circle, color: Colors.white),
             SizedBox(width: 8),
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 '${movie.title} filmi $formattedDate tarihine eklendi ve kaydedildi',
@@ -381,12 +450,20 @@ class DetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-        backgroundColor: Colors.green,
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
+              Expanded(
+                child: Text(
+                  '${movie.title} filmi $formattedDate tarihine eklendi ve kaydedildi',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: ProjectColors.success,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
   }
 
   void _showErrorMessage(BuildContext context, String message) {
@@ -396,6 +473,8 @@ class DetailsScreen extends StatelessWidget {
           children: [
             Icon(Icons.error, color: Colors.white),
             SizedBox(width: 8),
+            const Icon(Icons.error, color: Colors.white),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
@@ -404,11 +483,19 @@ class DetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: ProjectColors.danger,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
   }
 }
