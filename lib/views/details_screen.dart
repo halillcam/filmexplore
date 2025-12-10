@@ -1,6 +1,6 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
-import 'package:filmexplore/utility/colors.dart';
+
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +16,6 @@ class DetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(context),
-      body: _buildBody(context),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -31,20 +30,6 @@ class DetailsScreen extends StatelessWidget {
         ),
         child: _buildBody(context),
       ),
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                ProjectColors.scaffoldBgColor,
-                ProjectColors.surface,
-                ProjectColors.surfaceHigh,
-              ],
-            ),
-          ),
-          child: _buildBody(context),
-        ),
     );
   }
 
@@ -58,29 +43,16 @@ class DetailsScreen extends StatelessWidget {
           color: ProjectColors.textPrimary,
         ),
       ),
-        title: Text(
-          "${movie.title}",
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: ProjectColors.textPrimary,
-          ),
-        ),
       actions: [
         IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => CalendarView()),
-              );
-            },
-            icon: Icon(Icons.calendar_month_outlined))
-      ],
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-            icon: const Icon(Icons.calendar_month_outlined, color: ProjectColors.textPrimary))
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CalendarView()),
+            );
+          },
+          icon: const Icon(Icons.calendar_month_outlined, color: ProjectColors.textPrimary),
+        ),
       ],
       backgroundColor: ProjectColors.surface,
       elevation: 0.5,
@@ -175,7 +147,29 @@ class DetailsScreen extends StatelessWidget {
             SizedBox(height: 24),
             _buildOverviewSection(),
             SizedBox(height: 24),
-            _buildActionButton(context),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: () => _showDatePicker(context),
+                icon: const Icon(Icons.calendar_today, color: Colors.white),
+                label: const Text(
+                  'Takvime Ekle',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ProjectColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 4,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -322,39 +316,12 @@ class DetailsScreen extends StatelessWidget {
         ),
       ],
     );
-        label: Text(
-          'Takvime Ekle',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-<<<<<<< HEAD
-          backgroundColor: Colors.blue[700],
-=======
-          backgroundColor: ProjectColors.primary,
->>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
-                      color: ProjectColors.textSecondary,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.justify,
-                  ),
-                ],
-              );
-    );
   }
 
   Color _getRatingColor(double rating) {
-<<<<<<< HEAD
-    if (rating >= 7.0) return Colors.green;
-    if (rating >= 5.0) return Colors.orange;
-    return Colors.red;
-=======
     if (rating >= 7.5) return ProjectColors.success;
     if (rating >= 6.0) return ProjectColors.warning;
     return ProjectColors.danger;
->>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
   }
 
   Future<void> _showDatePicker(BuildContext context) async {
@@ -371,15 +338,9 @@ class DetailsScreen extends StatelessWidget {
           return Theme(
             data: Theme.of(context).copyWith(
               colorScheme: ColorScheme.dark(
-<<<<<<< HEAD
                 primary: Colors.blue,
                 onPrimary: Colors.white,
                 surface: Colors.grey[900]!,
-=======
-                primary: ProjectColors.primary,
-                onPrimary: Colors.white,
-                surface: ProjectColors.surfaceHigh,
->>>>>>> a14a0b5 (UI güncellemesi yapıldı buglar fixlendi)
                 onSurface: Colors.white,
               ),
             ),
@@ -438,8 +399,6 @@ class DetailsScreen extends StatelessWidget {
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.white),
-            SizedBox(width: 8),
             const Icon(Icons.check_circle, color: Colors.white),
             const SizedBox(width: 8),
             Expanded(
@@ -450,20 +409,12 @@ class DetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-              Expanded(
-                child: Text(
-                  '${movie.title} filmi $formattedDate tarihine eklendi ve kaydedildi',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: ProjectColors.success,
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      );
+        backgroundColor: ProjectColors.success,
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
   }
 
   void _showErrorMessage(BuildContext context, String message) {
@@ -471,8 +422,6 @@ class DetailsScreen extends StatelessWidget {
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.error, color: Colors.white),
-            SizedBox(width: 8),
             const Icon(Icons.error, color: Colors.white),
             const SizedBox(width: 8),
             Expanded(
@@ -483,19 +432,11 @@ class DetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: ProjectColors.danger,
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      );
+        backgroundColor: ProjectColors.danger,
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
   }
 }
