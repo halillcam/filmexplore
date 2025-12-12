@@ -192,10 +192,20 @@ class DetailsScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        if (movie.releaseDate != null) _buildStatCard('Çıkış Tarihi', movie.releaseDate!),
+        if (movie.releaseDate != null)
+          _buildStatCard('Çıkış Tarihi', _formatDate(movie.releaseDate!)),
         if (movie.voteAverage != null) _buildRatingCard(),
       ],
     );
+  }
+
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return "${date.day}/${date.month}/${date.year}";
+    } catch (e) {
+      return dateString;
+    }
   }
 
   Widget _buildStatCard(String label, String value) {

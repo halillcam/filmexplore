@@ -2,20 +2,25 @@ import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'views/category_selection_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final categoriesSelected = prefs.getBool('categories_selected') ?? false;
+  runApp(MyApp(categoriesSelected: categoriesSelected));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
+  final bool categoriesSelected;
+  const MyApp({super.key, required this.categoriesSelected});
   @override
   Widget build(BuildContext context) {
-    final baseTextTheme =
-        GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme);
+    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme);
 
-    return MaterialApp(
+    return GetMaterialApp(
       title: 'Filmexplore',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
@@ -82,7 +87,11 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const MainpageView(),
+      initialRoute: categoriesSelected ? '/main' : '/category',
+      getPages: [
+        GetPage(name: '/main', page: () => const MainpageView()),
+        GetPage(name: '/category', page: () => CategorySelectionScreen()),
+      ],
     );
   }
 }

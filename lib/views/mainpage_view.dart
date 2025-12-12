@@ -4,9 +4,13 @@ import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/views/details_screen.dart';
 import 'package:filmexplore/widgets/movies_slider.dart';
 import 'package:filmexplore/widgets/trending_Slider.dart';
+import 'package:filmexplore/colors.dart';
+import 'package:get/get.dart';
+import '../controllers/personalized_movie_controller.dart';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 
 class MainpageView extends StatefulWidget {
@@ -25,18 +29,22 @@ class _MainpageViewState extends State<MainpageView> {
   String _lastSearchQuery = '';
 
   late Future<List<Movie>?> trendingMovies;
-  late Future<List<Movie>?> topRatedMovies;
   late Future<List<Movie>?> upComingMovies;
+
+  final PersonalizedMovieController personalizedController = Get.put(PersonalizedMovieController());
 
   @override
   void initState() {
     super.initState();
     _initializeMovieData();
+    // Personalized movies'ı sadece kategoriler seçildiyse yükle
+    Future.delayed(const Duration(milliseconds: 500), () {
+      personalizedController.loadPersonalizedMovies();
+    });
   }
 
   void _initializeMovieData() {
     trendingMovies = Api().getTrendingMovies();
-    topRatedMovies = Api().getTopRatedMovies();
     upComingMovies = Api().getUpcomingMovies();
   }
 
@@ -51,15 +59,22 @@ class _MainpageViewState extends State<MainpageView> {
     _debounceTimer?.cancel();
 
     if (query.trim().isEmpty) {
-      setState(() {
-        _searchResults = null;
-        _isSearchLoading = false;
-        _lastSearchQuery = '';
-      });
+      if (_searchResults != null || _isSearchLoading) {
+        setState(() {
+          _searchResults = null;
+          _isSearchLoading = false;
+          _lastSearchQuery = '';
+        });
+      }
       return;
     }
 
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+    // Çok kısa sorguları görmezden gel
+    if (query.trim().length < 2) {
+      return;
+    }
+
+    _debounceTimer = Timer(const Duration(milliseconds: 600), () {
       if (query.trim() != _lastSearchQuery && mounted) {
         _performSearch(query.trim());
       }
@@ -67,7 +82,7 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   Future<void> _performSearch(String query) async {
-    if (query.isEmpty || !mounted) return;
+    if (query.isEmpty || query.length < 2 || !mounted) return;
 
     setState(() {
       _isSearchLoading = true;
@@ -76,14 +91,18 @@ class _MainpageViewState extends State<MainpageView> {
 
     try {
       final results = await Api().searchMovies(query);
-      if (mounted) {
+      if (mounted && _lastSearchQuery == query) {
         setState(() {
-          _searchResults = results ?? [];
+          // Sonuçları filtrele - boş veya null posterpath'li filmleri kaldır
+          _searchResults = (results ?? [])
+              .where((movie) =>
+                  movie.title != null && movie.title!.toLowerCase().contains(query.toLowerCase()))
+              .toList();
           _isSearchLoading = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && _lastSearchQuery == query) {
         setState(() {
           _searchResults = [];
           _isSearchLoading = false;
@@ -133,48 +152,181 @@ class _MainpageViewState extends State<MainpageView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
+      drawer: _buildDrawer(context),
       body: _isSearching ? _buildSearchBody() : _buildMainBody(),
     );
   }
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      leading: IconButton(onPressed: () {}, icon: Icon(Icons.more_horiz_outlined)),
+      leading: Builder(
+        builder: (context) => IconButton(
+          onPressed: () => Scaffold.of(context).openDrawer(),
+          icon: const Icon(Icons.menu_rounded, color: ProjectColors.textPrimary),
+        ),
+      ),
       actions: [
         IconButton(
           onPressed: _toggleSearch,
-          icon: Icon(_isSearching ? Icons.close : Icons.search_rounded),
+          icon: Icon(_isSearching ? Icons.close : Icons.search_rounded,
+              color: ProjectColors.textPrimary),
         ),
         IconButton(
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => CalendarView()),
           ),
-          icon: Icon(Icons.calendar_month_rounded),
+          icon: const Icon(Icons.calendar_month_rounded, color: ProjectColors.textPrimary),
         ),
       ],
       title: _isSearching
           ? _buildSearchField()
-          : Text(
-              'Filmexplore',
-              style: GoogleFonts.alkatra(color: Colors.red),
+          : ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(bounds),
+              child: Text(
+                'Filmexplore',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
             ),
       elevation: 0,
-      backgroundColor: Colors.transparent,
+      backgroundColor: ProjectColors.surface,
+    );
+  }
+
+  Widget _buildDrawer(BuildContext context) {
+    return Drawer(
+      backgroundColor: ProjectColors.scaffoldBgColor,
+      child: Column(
+        children: [
+          DrawerHeader(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [ProjectColors.primary, ProjectColors.secondary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.movie_filter_rounded, color: Colors.white, size: 48),
+                const SizedBox(height: 12),
+                Text(
+                  'Filmexplore',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
+                  title: Text(
+                    'Ayarlar',
+                    style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showSettingsComingSoon(context);
+                  },
+                ),
+                Divider(color: ProjectColors.border),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _launchURL(),
+                icon: const Icon(Icons.info_rounded, color: Colors.white),
+                label: Text(
+                  'Uygulama Hakkında',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ProjectColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _launchURL() async {
+    final Uri url = Uri.parse('https://github.com/halillcam/halillcam/blob/main/filmexplore_sss');
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        _showErrorMessage('URL açılamadı');
+      }
+    } catch (e) {
+      _showErrorMessage('Bir hata oluştu: $e');
+    }
+  }
+
+  void _showSettingsComingSoon(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Ayarlar sayfası yakında eklenecek',
+          style: GoogleFonts.plusJakartaSans(fontSize: 14),
+        ),
+        backgroundColor: ProjectColors.warning,
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 
   Widget _buildSearchField() {
-    return TextField(
-      controller: _searchController,
-      autofocus: true,
-      style: TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        hintText: 'Film ara...',
-        hintStyle: TextStyle(color: Colors.white54),
-        border: InputBorder.none,
+    return Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: ProjectColors.surfaceHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ProjectColors.border, width: 1),
       ),
-      onChanged: _onSearchChanged,
+      child: TextField(
+        controller: _searchController,
+        autofocus: true,
+        style: GoogleFonts.roboto(color: ProjectColors.textPrimary, fontSize: 14),
+        decoration: InputDecoration(
+          hintText: 'Film ara...',
+          hintStyle: GoogleFonts.roboto(color: ProjectColors.textSecondary, fontSize: 14),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          prefixIcon: Icon(Icons.search_rounded, color: ProjectColors.textSecondary, size: 20),
+        ),
+        onChanged: _onSearchChanged,
+      ),
     );
   }
 
@@ -195,87 +347,153 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text(
-            'Aranıyor...',
-            style: TextStyle(color: Colors.white54, fontSize: 16),
-          ),
-        ],
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            ProjectColors.scaffoldBgColor,
+            ProjectColors.surface,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(ProjectColors.primary),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Aranıyor...',
+              style: GoogleFonts.roboto(
+                color: ProjectColors.textSecondary,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildEmptySearchState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.search, size: 64, color: Colors.white54),
-          SizedBox(height: 16),
-          Text(
-            'Film aramak için yukarıdaki alana yazın',
-            style: TextStyle(color: Colors.white54, fontSize: 16),
-            textAlign: TextAlign.center,
-          ),
-        ],
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            ProjectColors.scaffoldBgColor,
+            ProjectColors.surface,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.search_rounded, size: 64, color: ProjectColors.textSecondary),
+            const SizedBox(height: 16),
+            Text(
+              'Film aramak için yukarıdaki alana yazın',
+              style: GoogleFonts.roboto(
+                color: ProjectColors.textSecondary,
+                fontSize: 16,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildNoResultsState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.movie_outlined, size: 64, color: Colors.white54),
-          SizedBox(height: 16),
-          Text(
-            'Aradığınız filme ait sonuç bulunamadı',
-            style: TextStyle(color: Colors.white54, fontSize: 16),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Farklı bir arama terimi deneyin',
-            style: TextStyle(color: Colors.white38, fontSize: 14),
-          ),
-        ],
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            ProjectColors.scaffoldBgColor,
+            ProjectColors.surface,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.movie_outlined, size: 64, color: ProjectColors.textSecondary),
+            const SizedBox(height: 16),
+            Text(
+              'Aradığınız filme ait sonuç bulunamadı',
+              style: GoogleFonts.roboto(
+                color: ProjectColors.textSecondary,
+                fontSize: 16,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Farklı bir arama terimi deneyin',
+              style: GoogleFonts.roboto(
+                color: ProjectColors.textSecondary,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildSearchResults() {
-    return ListView.builder(
-      padding: EdgeInsets.all(16),
-      itemCount: _searchResults!.length,
-      itemBuilder: (context, index) {
-        final movie = _searchResults![index];
-        return _buildMovieCard(movie);
-      },
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            ProjectColors.scaffoldBgColor,
+            ProjectColors.surface,
+            ProjectColors.surfaceHigh,
+          ],
+        ),
+      ),
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: _searchResults!.length,
+        itemBuilder: (context, index) {
+          final movie = _searchResults![index];
+          return _buildMovieCard(movie);
+        },
+      ),
     );
   }
 
   Widget _buildMovieCard(Movie movie) {
     return Card(
-      color: Colors.grey[900],
-      margin: EdgeInsets.only(bottom: 12),
+      color: ProjectColors.surface,
+      margin: const EdgeInsets.only(bottom: 16),
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: ProjectColors.border, width: 1),
+      ),
       child: InkWell(
         onTap: () => _navigateToDetails(movie),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: EdgeInsets.all(12),
+          padding: const EdgeInsets.all(12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildMoviePoster(movie),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(child: _buildMovieInfo(movie)),
               _buildRatingBadge(movie),
             ],
@@ -287,7 +505,7 @@ class _MainpageViewState extends State<MainpageView> {
 
   Widget _buildMoviePoster(Movie movie) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: movie.posterPath != null
           ? Image.network(
               'https://image.tmdb.org/secure/t/p/w200${movie.posterPath}',
@@ -304,8 +522,11 @@ class _MainpageViewState extends State<MainpageView> {
     return Container(
       width: 60,
       height: 90,
-      color: Colors.grey[700],
-      child: Icon(Icons.movie, color: Colors.white54, size: 30),
+      decoration: BoxDecoration(
+        color: ProjectColors.surfaceHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(Icons.movie, color: ProjectColors.textSecondary, size: 30),
     );
   }
 
@@ -315,8 +536,8 @@ class _MainpageViewState extends State<MainpageView> {
       children: [
         Text(
           movie.title ?? 'Bilinmeyen Film',
-          style: TextStyle(
-            color: Colors.white,
+          style: GoogleFonts.plusJakartaSans(
+            color: ProjectColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
@@ -324,17 +545,23 @@ class _MainpageViewState extends State<MainpageView> {
           overflow: TextOverflow.ellipsis,
         ),
         if (movie.releaseDate != null) ...[
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            movie.releaseDate!,
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+            _formatDate(movie.releaseDate!),
+            style: GoogleFonts.roboto(
+              color: ProjectColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
         if (movie.overview != null) ...[
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             movie.overview!,
-            style: TextStyle(color: Colors.white54, fontSize: 13),
+            style: GoogleFonts.roboto(
+              color: ProjectColors.textSecondary,
+              fontSize: 13,
+            ),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
@@ -344,22 +571,36 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   Widget _buildRatingBadge(Movie movie) {
-    if (movie.voteAverage == null) return SizedBox.shrink();
+    if (movie.voteAverage == null) return const SizedBox.shrink();
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: _getRatingColor(movie.voteAverage!),
+        gradient: LinearGradient(
+          colors: [
+            _getRatingColor(movie.voteAverage!),
+            _getRatingColor(movie.voteAverage!).withOpacity(0.7),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: _getRatingColor(movie.voteAverage!).withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star, color: Colors.white, size: 12),
-          SizedBox(width: 2),
+          Icon(Icons.star_rounded, color: Colors.white, size: 14),
+          const SizedBox(height: 2),
           Text(
             movie.voteAverage!.toStringAsFixed(1),
-            style: TextStyle(
+            style: GoogleFonts.roboto(
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 12,
@@ -371,25 +612,72 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   Color _getRatingColor(double rating) {
-    if (rating >= 7.0) return Colors.green;
-    if (rating >= 5.0) return Colors.orange;
-    return Colors.red;
+    if (rating >= 7.5) return ProjectColors.success;
+    if (rating >= 6.0) return ProjectColors.warning;
+    return ProjectColors.danger;
+  }
+
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return "${date.day}/${date.month}/${date.year}";
+    } catch (e) {
+      return dateString;
+    }
   }
 
   Widget _buildMainBody() {
     return SingleChildScrollView(
-      physics: BouncingScrollPhysics(),
+      physics: const BouncingScrollPhysics(),
       child: Padding(
         padding: const EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSection('Trend Filmler', trendingMovies, TrendingSlider.new),
-            SizedBox(height: 32),
-            _buildSection('Populer Filmler', topRatedMovies, MoviesSlider.new),
-            SizedBox(height: 32),
-            _buildSection('Yakında çıkacak filmler', upComingMovies, MoviesSlider.new),
+            // Size Özel bölümü - EN ÜST
+            Obx(() {
+              if (personalizedController.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (personalizedController.personalizedMovies.isNotEmpty) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle('Size Özel'),
+                    const SizedBox(height: 20),
+                    TrendingSlider(
+                        snapshot: AsyncSnapshot.withData(
+                            ConnectionState.done, personalizedController.personalizedMovies)),
+                  ],
+                );
+              }
+              return const SizedBox.shrink();
+            }),
+            const SizedBox(height: 32),
+            // Trend Filmler
+            _buildSection('Trend Filmler', trendingMovies, MoviesSlider.new),
+            const SizedBox(height: 32),
+            // Yakında Çıkacak Filmler
+            _buildSection('Yakında Çıkacak Filmler', upComingMovies, MoviesSlider.new),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return ShaderMask(
+      shaderCallback: (bounds) => LinearGradient(
+        colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(bounds),
+      child: Text(
+        title,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 26,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
         ),
       ),
     );
@@ -400,11 +688,8 @@ class _MainpageViewState extends State<MainpageView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: GoogleFonts.aBeeZee(fontSize: 25, color: Colors.amber),
-        ),
-        SizedBox(height: 32),
+        _buildSectionTitle(title),
+        const SizedBox(height: 20),
         FutureBuilder(
           future: future,
           builder: (context, snapshot) {
@@ -412,11 +697,11 @@ class _MainpageViewState extends State<MainpageView> {
               return Center(
                 child: Column(
                   children: [
-                    Icon(Icons.error_outline, color: Colors.red, size: 48),
-                    SizedBox(height: 8),
-                    Text(
+                    const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+                    const SizedBox(height: 8),
+                    const Text(
                       'Bir hata oluştu',
-                      style: TextStyle(color: Colors.red),
+                      style: TextStyle(color: Colors.redAccent),
                     ),
                   ],
                 ),
@@ -424,7 +709,7 @@ class _MainpageViewState extends State<MainpageView> {
             } else if (snapshot.hasData) {
               return sliderBuilder(snapshot: snapshot);
             } else {
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             }
           },
         ),
