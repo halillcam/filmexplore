@@ -80,6 +80,9 @@ class _MainpageViewState extends State<MainpageView> {
     ever(localizationController.currentLanguageCode, (_) {
       setState(() {
         _initializeMovieData();
+        if (_isSearching && _lastSearchQuery.isNotEmpty) {
+          _performSearch(_lastSearchQuery);
+        }
       });
       personalizedController.loadPersonalizedMovies();
     });
@@ -141,11 +144,8 @@ class _MainpageViewState extends State<MainpageView> {
       final results = await Api().searchMovies(query);
       if (mounted && _lastSearchQuery == query) {
         setState(() {
-          // Sonuçları filtrele - boş veya null posterpath'li filmleri kaldır
-          _searchResults = (results)
-              .where((movie) =>
-                  movie.title != null && movie.title!.toLowerCase().contains(query.toLowerCase()))
-              .toList();
+          // Sonuçları filtrele - sadece null title olanları kaldır, API zaten arama yapıyor
+          _searchResults = (results).where((movie) => movie.title != null).toList();
           _isSearchLoading = false;
         });
       }
@@ -761,35 +761,39 @@ class _MainpageViewState extends State<MainpageView> {
 
   Widget _buildSection(String titleKey, Future<List<Movie>?> future,
       Widget Function({required AsyncSnapshot snapshot}) sliderBuilder) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle(titleKey),
-        const SizedBox(height: 20),
-        FutureBuilder(
-          future: future,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: Column(
-                  children: [
-                    const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Bir hata oluştu',
-                      style: TextStyle(color: Colors.redAccent),
-                    ),
-                  ],
-                ),
-              );
-            } else if (snapshot.hasData) {
-              return sliderBuilder(snapshot: snapshot);
-            } else {
-              return const Center(child: CircularProgressIndicator());
-            }
-          },
-        ),
-      ],
-    );
+    return Obx(() {
+      final languageCode = localizationController.currentLanguageCode.value;
+      return Column(
+        key: ValueKey('section_${titleKey}_$languageCode'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle(titleKey),
+          const SizedBox(height: 20),
+          FutureBuilder(
+            future: future,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Column(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Bir hata oluştu',
+                        style: TextStyle(color: Colors.redAccent),
+                      ),
+                    ],
+                  ),
+                );
+              } else if (snapshot.hasData) {
+                return sliderBuilder(snapshot: snapshot);
+              } else {
+                return const Center(child: CircularProgressIndicator());
+              }
+            },
+          ),
+        ],
+      );
+    });
   }
 }

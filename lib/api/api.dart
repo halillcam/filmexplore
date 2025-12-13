@@ -79,6 +79,22 @@ class Api extends BaseService {
         [];
   }
 
+  /// Film detaylarını getir
+  Future<Movie?> getMovieDetails(int movieId) async {
+    final url = '/movie/$movieId?api_key=$_apiKey&language=$_language';
+    return await safeApiCall<Movie?>(
+      () async {
+        final response = await dio.get(url);
+        if (response.data != null) {
+          return Movie.fromJson(response.data);
+        }
+        return null;
+      },
+      defaultValue: null,
+      onError: (error) => print('Error fetching movie details: $error'),
+    );
+  }
+
   /// JSON response'u Movie list'e çevir
   List<Movie> _parseMovieList(dynamic responseData) {
     try {

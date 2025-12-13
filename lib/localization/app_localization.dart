@@ -1,5 +1,5 @@
 // Desteklenen Diller
-enum AppLanguage { turkish, english, spanish, german, french }
+enum AppLanguage { turkish, english, spanish, german, french, russian, italian }
 
 extension AppLanguageExt on AppLanguage {
   String get code {
@@ -14,6 +14,10 @@ extension AppLanguageExt on AppLanguage {
         return 'de';
       case AppLanguage.french:
         return 'fr';
+      case AppLanguage.russian:
+        return 'ru';
+      case AppLanguage.italian:
+        return 'it';
     }
   }
 
@@ -29,6 +33,10 @@ extension AppLanguageExt on AppLanguage {
         return 'Deutsch';
       case AppLanguage.french:
         return 'Français';
+      case AppLanguage.russian:
+        return 'Русский';
+      case AppLanguage.italian:
+        return 'Italiano';
     }
   }
 }
@@ -570,6 +578,220 @@ class AppLocalization {
       'error_occurred': 'Une erreur s\'est produite',
       'loading': 'Chargement...',
       'unknown_movie': 'Film Inconnu',
+    },
+    'ru': {
+      // AppBar & Navigation
+      'filmexplore': 'Filmexplore',
+      'search': 'Поиск',
+      'calendar': 'Календарь',
+      'settings': 'Настройки',
+      'about': 'О приложении',
+
+      // Language Selection
+      'select_language': 'Выберите Язык',
+      'language_subtitle': 'Выберите предпочитаемый язык для начала работы',
+      'continue': 'Продолжить',
+
+      // Category Selection
+      'select_categories': 'Выберите Категории',
+      'category_subtitle': 'Добро пожаловать! Выберите категории по своему вкусу.',
+      'loading_categories': 'Загрузка категорий...',
+      'select_categories_warning': 'Пожалуйста, выберите хотя бы одну категорию.',
+      'warning': 'Предупреждение',
+
+      // Search
+      'search_hint': 'Поиск фильмов...',
+      'searching': 'Поиск...',
+      'search_empty_title': 'Введите текст в поле поиска выше для поиска фильмов',
+      'no_results': 'Результаты для искомого фильма не найдены',
+      'try_different': 'Попробуйте другой поисковый запрос',
+      'search_error': 'Произошла ошибка при поиске',
+
+      // Sections
+      'personalized': 'Для Вас',
+      'trending': 'Популярные Фильмы',
+      'upcoming': 'Скоро в Прокате',
+
+      // Genres / Категории
+      'action': 'Боевик',
+      'comedy': 'Комедия',
+      'crime': 'Криминал',
+      'documentary': 'Документальный',
+      'drama': 'Драма',
+      'family': 'Семейный',
+      'fantasy': 'Фэнтези',
+      'history': 'История',
+      'horror': 'Ужасы',
+      'music': 'Музыка',
+      'mystery': 'Мистика',
+      'romance': 'Романтика',
+      'science_fiction': 'Научная Фантастика',
+      'thriller': 'Триллер',
+      'war': 'Война',
+      'western': 'Вестерн',
+
+      // Details Screen
+      'release_date': 'Дата Выхода',
+      'rating': 'Рейтинг',
+      'overview': 'Обзор',
+      'no_summary': 'Информация о содержании для этого фильма недоступна.',
+      'add_to_calendar': 'Добавить в Календарь',
+      'not_found': 'Постер не найден',
+
+      // Calendar
+      'select_date': 'Выберите дату просмотра',
+      'cancel': 'Отмена',
+      'ok': 'OK',
+      'movie_added': ' фильм добавлен и сохранен в',
+      'date_error': 'Произошла ошибка при выборе даты',
+      'calendar_title': 'Календарь Фильмов',
+      'movies_loading': 'Загрузка фильмов...',
+      'no_movies': 'В вашем календаре нет фильмов',
+      'refresh': 'Обновить',
+      'clear_all': 'Очистить Все',
+      'all_movies_cleared': 'Все фильмы были удалены из календаря!',
+      'clear_error': 'Произошла ошибка при удалении фильмов!',
+      'confirm_clear_all': 'Очистить Все',
+      'confirm_clear_message':
+          'Вы уверены, что хотите удалить все фильмы из календаря? Это действие нельзя отменить.',
+      'confirm_yes': 'Да, Очистить',
+      'confirm_no': 'Нет',
+      'watched': 'Фильм отмечен как просмотренный!',
+      'not_watched': 'Фильм отмечен как не просмотренный!',
+      'january': 'Январь',
+      'february': 'Февраль',
+      'march': 'Март',
+      'april': 'Апрель',
+      'may': 'Май',
+      'june': 'Июнь',
+      'july': 'Июль',
+      'august': 'Август',
+      'september': 'Сентябрь',
+      'october': 'Октябрь',
+      'november': 'Ноябрь',
+      'december': 'Декабрь',
+
+      // Settings
+      'language': 'Язык',
+      'language_setting': 'Настройки Языка',
+      'change_language': 'Изменить Язык',
+      'about_description':
+          'Filmexplore - это современное приложение для поиска фильмов, созданное для любителей кино.',
+      'coming_soon': ' страница будет добавлена в ближайшее время',
+      'url_error': 'Не удалось открыть URL',
+      'error': 'Произошла ошибка: ',
+
+      // Common
+      'error_occurred': 'Произошла ошибка',
+      'loading': 'Загрузка...',
+      'unknown_movie': 'Неизвестный Фильм',
+    },
+    'it': {
+      // AppBar & Navigation
+      'filmexplore': 'Filmexplore',
+      'search': 'Cerca',
+      'calendar': 'Calendario',
+      'settings': 'Impostazioni',
+      'about': 'Informazioni',
+
+      // Language Selection
+      'select_language': 'Seleziona Lingua',
+      'language_subtitle': 'Scegli la tua lingua preferita per iniziare',
+      'continue': 'Continua',
+
+      // Category Selection
+      'select_categories': 'Seleziona Categorie',
+      'category_subtitle': 'Benvenuto! Scegli le categorie secondo i tuoi gusti.',
+      'loading_categories': 'Caricamento categorie...',
+      'select_categories_warning': 'Si prega di selezionare almeno una categoria.',
+      'warning': 'Avviso',
+
+      // Search
+      'search_hint': 'Cerca film...',
+      'searching': 'Ricerca in corso...',
+      'search_empty_title': 'Digita nella casella di ricerca sopra per cercare film',
+      'no_results': 'Nessun risultato trovato per il film cercato',
+      'try_different': 'Prova con un termine di ricerca diverso',
+      'search_error': 'Si è verificato un errore durante la ricerca',
+
+      // Sections
+      'personalized': 'Per Te',
+      'trending': 'Film di Tendenza',
+      'upcoming': 'Film in Arrivo',
+
+      // Genres / Categorie
+      'action': 'Azione',
+      'comedy': 'Commedia',
+      'crime': 'Crime',
+      'documentary': 'Documentario',
+      'drama': 'Drammatico',
+      'family': 'Famiglia',
+      'fantasy': 'Fantasy',
+      'history': 'Storico',
+      'horror': 'Horror',
+      'music': 'Musica',
+      'mystery': 'Mistero',
+      'romance': 'Romantico',
+      'science_fiction': 'Fantascienza',
+      'thriller': 'Thriller',
+      'war': 'Guerra',
+      'western': 'Western',
+
+      // Details Screen
+      'release_date': 'Data di Uscita',
+      'rating': 'Valutazione',
+      'overview': 'Trama',
+      'no_summary': 'Nessuna informazione sulla trama disponibile per questo film.',
+      'add_to_calendar': 'Aggiungi al Calendario',
+      'not_found': 'Poster non trovato',
+
+      // Calendar
+      'select_date': 'Seleziona la data di visione',
+      'cancel': 'Annulla',
+      'ok': 'OK',
+      'movie_added': ' film aggiunto e salvato in',
+      'date_error': 'Si è verificato un errore durante la selezione della data',
+      'calendar_title': 'Calendario Film',
+      'movies_loading': 'Caricamento film...',
+      'no_movies': 'Nessun film nel tuo calendario',
+      'refresh': 'Aggiorna',
+      'clear_all': 'Cancella Tutto',
+      'all_movies_cleared': 'Tutti i film sono stati rimossi dal calendario!',
+      'clear_error': 'Si è verificato un errore durante la cancellazione dei film!',
+      'confirm_clear_all': 'Cancella Tutto',
+      'confirm_clear_message':
+          'Sei sicuro di voler eliminare tutti i film dal calendario? Questa azione non può essere annullata.',
+      'confirm_yes': 'Sì, Cancella',
+      'confirm_no': 'No',
+      'watched': 'Film segnato come visto!',
+      'not_watched': 'Film segnato come non visto!',
+      'january': 'Gennaio',
+      'february': 'Febbraio',
+      'march': 'Marzo',
+      'april': 'Aprile',
+      'may': 'Maggio',
+      'june': 'Giugno',
+      'july': 'Luglio',
+      'august': 'Agosto',
+      'september': 'Settembre',
+      'october': 'Ottobre',
+      'november': 'Novembre',
+      'december': 'Dicembre',
+
+      // Settings
+      'language': 'Lingua',
+      'language_setting': 'Impostazioni Lingua',
+      'change_language': 'Cambia Lingua',
+      'about_description':
+          'Filmexplore è un\'app moderna per la scoperta di film progettata per gli amanti del cinema.',
+      'coming_soon': ' pagina sarà aggiunta presto',
+      'url_error': 'Impossibile aprire l\'URL',
+      'error': 'Si è verificato un errore: ',
+
+      // Common
+      'error_occurred': 'Si è verificato un errore',
+      'loading': 'Caricamento...',
+      'unknown_movie': 'Film Sconosciuto',
     },
   };
 

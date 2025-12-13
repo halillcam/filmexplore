@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/localization/app_localization.dart';
+import 'package:flutter_phoenix/flutter_phoenix.dart';
+import 'package:flutter_phoenix/flutter_phoenix.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -127,22 +129,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return GestureDetector(
       onTap: () async {
         await localizationController.changeLanguage(language.code);
-        // API'deki verileri yeniden yükle (dil değiştiği için)
-        _refreshAppData();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Obx(() => Text(
-                    '${localizationController.translate('language')}: ${language.name}',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
-                  )),
+              content: Text(
+                '${localizationController.translate('language')}: ${language.name}',
+                style: GoogleFonts.plusJakartaSans(fontSize: 14),
+              ),
               backgroundColor: ProjectColors.primary,
-              duration: const Duration(seconds: 2),
+              duration: const Duration(milliseconds: 800),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           );
+
+          // Kısa bir gecikme sonrası uygulamayı yeniden başlat
+          await Future.delayed(const Duration(milliseconds: 900));
+          if (mounted) {
+            Phoenix.rebirth(context);
+          }
         }
       },
       child: Container(
@@ -264,11 +270,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
-  }
-
-  /// Uygulama verilerini yenile (dil değiştiğinde)
-  void _refreshAppData() {
-    // Ana sayfaya geri dön ve verileri yenile
-    Get.back();
   }
 }

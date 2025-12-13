@@ -49,6 +49,12 @@ class LocalizationController extends GetxController {
       case 'fr':
         currentLanguage.value = AppLanguage.french;
         break;
+      case 'ru':
+        currentLanguage.value = AppLanguage.russian;
+        break;
+      case 'it':
+        currentLanguage.value = AppLanguage.italian;
+        break;
       default:
         currentLanguage.value = AppLanguage.turkish;
         currentLanguageCode.value = 'tr';

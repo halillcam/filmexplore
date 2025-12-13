@@ -66,8 +66,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                // Üst kısım - Sabit
                 Column(
                   children: [
                     Icon(
@@ -114,86 +114,97 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         textAlign: TextAlign.center,
                       ),
                     ),
+                    const SizedBox(height: 24),
                   ],
                 ),
-                Column(
-                  children: [
-                    ...AppLanguage.values.map((language) {
-                      final isSelected = selectedLanguage == language;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12.0),
-                        child: GestureDetector(
-                          onTap: () async {
-                            // Dili değiştir
-                            await localizationController.changeLanguage(language.code);
-                            // Sonra UI güncelle
-                            setState(() {
-                              selectedLanguage = language;
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 16,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: isSelected
-                                  ? LinearGradient(
-                                      colors: [
-                                        ProjectColors.primary,
-                                        ProjectColors.secondary,
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    )
-                                  : LinearGradient(
-                                      colors: [
-                                        ProjectColors.surface,
-                                        ProjectColors.surfaceHigh,
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected ? ProjectColors.primary : ProjectColors.border,
-                                width: isSelected ? 2 : 1,
-                              ),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: ProjectColors.primary.withOpacity(0.3),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ]
-                                  : [],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  language.name,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: isSelected ? Colors.white : ProjectColors.textPrimary,
-                                  ),
+                // Orta kısım - Kaydırılabilir dil listesi
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      children: [
+                        ...AppLanguage.values.map((language) {
+                          final isSelected = selectedLanguage == language;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0),
+                            child: GestureDetector(
+                              onTap: () async {
+                                // Dili değiştir
+                                await localizationController.changeLanguage(language.code);
+                                // Sonra UI güncelle
+                                setState(() {
+                                  selectedLanguage = language;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 16,
                                 ),
-                                if (isSelected)
-                                  const Icon(
-                                    Icons.check_circle_rounded,
-                                    color: Colors.white,
-                                    size: 24,
+                                decoration: BoxDecoration(
+                                  gradient: isSelected
+                                      ? LinearGradient(
+                                          colors: [
+                                            ProjectColors.primary,
+                                            ProjectColors.secondary,
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        )
+                                      : LinearGradient(
+                                          colors: [
+                                            ProjectColors.surface,
+                                            ProjectColors.surfaceHigh,
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color:
+                                        isSelected ? ProjectColors.primary : ProjectColors.border,
+                                    width: isSelected ? 2 : 1,
                                   ),
-                              ],
+                                  boxShadow: isSelected
+                                      ? [
+                                          BoxShadow(
+                                            color: ProjectColors.primary.withOpacity(0.3),
+                                            blurRadius: 16,
+                                            offset: const Offset(0, 8),
+                                          ),
+                                        ]
+                                      : [],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      language.name,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color:
+                                            isSelected ? Colors.white : ProjectColors.textPrimary,
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: Colors.white,
+                                        size: 24,
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ],
+                          );
+                        }).toList(),
+                      ],
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 16),
+                // Alt kısım - Devam butonu
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(

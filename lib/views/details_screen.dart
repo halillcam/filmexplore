@@ -1,5 +1,6 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
+import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
@@ -8,10 +9,44 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
 
-class DetailsScreen extends StatelessWidget {
+class DetailsScreen extends StatefulWidget {
   const DetailsScreen({super.key, required this.movie});
 
   final Movie movie;
+
+  @override
+  State<DetailsScreen> createState() => _DetailsScreenState();
+}
+
+class _DetailsScreenState extends State<DetailsScreen> {
+  late Movie _movie;
+  late LocalizationController _localizationController;
+
+  Movie get movie => _movie;
+
+  @override
+  void initState() {
+    super.initState();
+    _movie = widget.movie;
+    try {
+      _localizationController = Get.find<LocalizationController>();
+      ever(_localizationController.currentLanguageCode, (_) {
+        _fetchMovieDetails();
+      });
+    } catch (e) {
+      print('LocalizationController not found');
+    }
+  }
+
+  Future<void> _fetchMovieDetails() async {
+    if (_movie.id == null) return;
+    final updatedMovie = await Api().getMovieDetails(_movie.id!);
+    if (updatedMovie != null && mounted) {
+      setState(() {
+        _movie = updatedMovie;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
