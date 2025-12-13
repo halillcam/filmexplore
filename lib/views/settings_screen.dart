@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:filmexplore/colors.dart';
+import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/localization/app_localization.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late LocalizationController localizationController;
+
+  @override
+  void initState() {
+    super.initState();
+    localizationController = Get.find<LocalizationController>();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: _buildAppBar(),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              ProjectColors.scaffoldBgColor,
+              ProjectColors.surface,
+              ProjectColors.surfaceHigh,
+            ],
+          ),
+        ),
+        child: Obx(() => SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLanguageSection(),
+                    const SizedBox(height: 24),
+                    _buildAboutSection(),
+                  ],
+                ),
+              ),
+            )),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Obx(() => Text(
+            localizationController.translate('settings'),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: ProjectColors.textPrimary,
+            ),
+          )),
+      backgroundColor: ProjectColors.surface,
+      elevation: 0.5,
+    );
+  }
+
+  Widget _buildLanguageSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizationController.translate('language_setting'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Obx(() => Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: localizationController.getSupportedLanguages().map((language) {
+                final isSelected = localizationController.currentLanguage.value == language;
+                return _buildLanguageButton(language, isSelected);
+              }).toList(),
+            )),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: ProjectColors.surfaceHigh,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ProjectColors.border, width: 1),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.info_rounded, color: ProjectColors.primary, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Obx(() => Text(
+                      '${localizationController.translate('language')}: ${localizationController.getSelectedLanguage().name}',
+                      style: GoogleFonts.roboto(
+                        color: ProjectColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    )),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLanguageButton(AppLanguage language, bool isSelected) {
+    return GestureDetector(
+      onTap: () async {
+        await localizationController.changeLanguage(language.code);
+        // API'deki verileri yeniden yükle (dil değiştiği için)
+        _refreshAppData();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Obx(() => Text(
+                    '${localizationController.translate('language')}: ${language.name}',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                  )),
+              backgroundColor: ProjectColors.primary,
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          );
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [ProjectColors.primary, ProjectColors.secondary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : LinearGradient(
+                  colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? ProjectColors.primary : ProjectColors.border,
+            width: 2,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: ProjectColors.primary.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              language.name,
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: isSelected ? Colors.white : ProjectColors.textSecondary,
+              ),
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 8),
+              const Icon(Icons.check_rounded, color: Colors.white, size: 16),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAboutSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizationController.translate('about'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ProjectColors.border, width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.movie_filter_rounded, color: ProjectColors.primary, size: 32),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Filmexplore',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: ProjectColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'v1.0.0',
+                        style: GoogleFonts.roboto(
+                          fontSize: 12,
+                          color: ProjectColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Divider(color: ProjectColors.border),
+              const SizedBox(height: 12),
+              Obx(() => Text(
+                    localizationController.translate('about_description'),
+                    style: GoogleFonts.roboto(
+                      fontSize: 13,
+                      color: ProjectColors.textSecondary,
+                      height: 1.6,
+                    ),
+                  )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Uygulama verilerini yenile (dil değiştiğinde)
+  void _refreshAppData() {
+    // Ana sayfaya geri dön ve verileri yenile
+    Get.back();
+  }
+}

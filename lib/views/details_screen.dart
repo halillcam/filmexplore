@@ -1,11 +1,12 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
-
+import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:get/get.dart';
 
 class DetailsScreen extends StatelessWidget {
   const DetailsScreen({super.key, required this.movie});
@@ -135,50 +136,52 @@ class DetailsScreen extends StatelessWidget {
   }
 
   Widget _buildContentSection(BuildContext context) {
+    final localizationController = Get.find<LocalizationController>();
     return SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildMovieTitle(),
-            SizedBox(height: 16),
-            _buildMovieStats(),
-            SizedBox(height: 24),
-            _buildOverviewSection(),
-            SizedBox(height: 24),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () => _showDatePicker(context),
-                icon: const Icon(Icons.calendar_today, color: Colors.white),
-                label: const Text(
-                  'Takvime Ekle',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+      child: Obx(() => Padding(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildMovieTitle(),
+                SizedBox(height: 16),
+                _buildMovieStats(),
+                SizedBox(height: 24),
+                _buildOverviewSection(),
+                SizedBox(height: 24),
+                Center(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showDatePicker(context),
+                    icon: const Icon(Icons.calendar_today, color: Colors.white),
+                    label: Text(
+                      localizationController.translate('add_to_calendar'),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ProjectColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 4,
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ProjectColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 4,
-                ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          )),
     );
   }
 
   Widget _buildMovieTitle() {
+    final localizationController = Get.find<LocalizationController>();
     return Text(
-      movie.title ?? 'Bilinmeyen Film',
+      movie.title ?? localizationController.translate('unknown_movie'),
       style: GoogleFonts.plusJakartaSans(
         fontSize: 28,
         fontWeight: FontWeight.w800,
@@ -189,12 +192,14 @@ class DetailsScreen extends StatelessWidget {
   }
 
   Widget _buildMovieStats() {
+    final localizationController = Get.find<LocalizationController>();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         if (movie.releaseDate != null)
-          _buildStatCard('Çıkış Tarihi', _formatDate(movie.releaseDate!)),
-        if (movie.voteAverage != null) _buildRatingCard(),
+          _buildStatCard(
+              localizationController.translate('release_date'), _formatDate(movie.releaseDate!)),
+        if (movie.voteAverage != null) _buildRatingCard(localizationController),
       ],
     );
   }
@@ -251,17 +256,17 @@ class DetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRatingCard() {
+  Widget _buildRatingCard(LocalizationController localizationController) {
     return Flexible(
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           border: Border.all(color: _getRatingColor(movie.voteAverage!)),
           borderRadius: BorderRadius.circular(12),
-          color: _getRatingColor(movie.voteAverage!).withOpacity(0.15),
+          color: _getRatingColor(movie.voteAverage!).withValues(alpha: 0.15),
           boxShadow: [
             BoxShadow(
-              color: _getRatingColor(movie.voteAverage!).withOpacity(0.18),
+              color: _getRatingColor(movie.voteAverage!).withValues(alpha: 0.18),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -270,7 +275,7 @@ class DetailsScreen extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              'Puan',
+              localizationController.translate('rating'),
               style: GoogleFonts.roboto(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -300,11 +305,12 @@ class DetailsScreen extends StatelessWidget {
   }
 
   Widget _buildOverviewSection() {
+    final localizationController = Get.find<LocalizationController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Özet',
+          localizationController.translate('overview'),
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w800,
@@ -315,7 +321,7 @@ class DetailsScreen extends StatelessWidget {
         Divider(color: ProjectColors.border),
         const SizedBox(height: 16),
         Text(
-          movie.overview ?? 'Bu film için özet bilgisi bulunmamaktadır.',
+          movie.overview ?? localizationController.translate('no_summary'),
           style: GoogleFonts.roboto(
             fontSize: 16,
             fontWeight: FontWeight.w400,
@@ -335,15 +341,16 @@ class DetailsScreen extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(BuildContext context) async {
+    final localizationController = Get.find<LocalizationController>();
     try {
       final DateTime? selectedDate = await showDatePicker(
         context: context,
         initialDate: DateTime.now(),
         firstDate: DateTime.now(),
         lastDate: DateTime(2030),
-        helpText: 'İzleme tarihi seçin',
-        cancelText: 'İptal',
-        confirmText: 'Tamam',
+        helpText: localizationController.translate('select_date'),
+        cancelText: localizationController.translate('cancel'),
+        confirmText: localizationController.translate('ok'),
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
@@ -364,7 +371,8 @@ class DetailsScreen extends StatelessWidget {
         _showSuccessMessage(context, selectedDate);
       }
     } catch (e) {
-      _showErrorMessage(context, 'Tarih seçerken bir hata oluştu');
+      final localizationController = Get.find<LocalizationController>();
+      _showErrorMessage(context, localizationController.translate('date_error'));
     }
   }
 
@@ -404,6 +412,7 @@ class DetailsScreen extends StatelessWidget {
   }
 
   void _showSuccessMessage(BuildContext context, DateTime date) {
+    final localizationController = Get.find<LocalizationController>();
     final formattedDate = "${date.day}/${date.month}/${date.year}";
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -412,10 +421,10 @@ class DetailsScreen extends StatelessWidget {
             const Icon(Icons.check_circle, color: Colors.white),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                '${movie.title} filmi $formattedDate tarihine eklendi ve kaydedildi',
-                style: TextStyle(color: Colors.white),
-              ),
+              child: Obx(() => Text(
+                    '${movie.title} ${localizationController.translate('movie_added')} $formattedDate',
+                    style: TextStyle(color: Colors.white),
+                  )),
             ),
           ],
         ),

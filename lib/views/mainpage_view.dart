@@ -2,9 +2,11 @@ import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/views/details_screen.dart';
+import 'package:filmexplore/views/settings_screen.dart';
 import 'package:filmexplore/widgets/movies_slider.dart';
 import 'package:filmexplore/widgets/trending_Slider.dart';
 import 'package:filmexplore/colors.dart';
+import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:get/get.dart';
 import '../controllers/personalized_movie_controller.dart';
 
@@ -28,17 +30,57 @@ class _MainpageViewState extends State<MainpageView> {
   Timer? _debounceTimer;
   String _lastSearchQuery = '';
 
+  late LocalizationController localizationController;
+
   late Future<List<Movie>?> trendingMovies;
   late Future<List<Movie>?> upComingMovies;
+
+  // Kategori filmler
+  late Map<int, Future<List<Movie>?>> genreMovies;
+
+  // Kategori listesi (ID, key)
+  final List<Map<String, dynamic>> genres = [
+    {'id': 28, 'key': 'action'},
+    {'id': 35, 'key': 'comedy'},
+    {'id': 80, 'key': 'crime'},
+    {'id': 99, 'key': 'documentary'},
+    {'id': 18, 'key': 'drama'},
+    {'id': 10751, 'key': 'family'},
+    {'id': 14, 'key': 'fantasy'},
+    {'id': 36, 'key': 'history'},
+    {'id': 27, 'key': 'horror'},
+    {'id': 10402, 'key': 'music'},
+    {'id': 9648, 'key': 'mystery'},
+    {'id': 10749, 'key': 'romance'},
+    {'id': 878, 'key': 'science_fiction'},
+    {'id': 53, 'key': 'thriller'},
+    {'id': 10752, 'key': 'war'},
+    {'id': 37, 'key': 'western'},
+  ];
 
   final PersonalizedMovieController personalizedController = Get.put(PersonalizedMovieController());
 
   @override
   void initState() {
     super.initState();
+
+    // Localization controller'ı initialize et
+    try {
+      localizationController = Get.find<LocalizationController>();
+    } catch (e) {
+      localizationController = Get.put(LocalizationController());
+    }
+
     _initializeMovieData();
-    // Personalized movies'ı sadece kategoriler seçildiyse yükle
-    Future.delayed(const Duration(milliseconds: 500), () {
+
+    // Personalized movies'ı yükle
+    personalizedController.loadPersonalizedMovies();
+
+    // Dil değiştiğinde verileri yeniden yükle
+    ever(localizationController.currentLanguageCode, (_) {
+      setState(() {
+        _initializeMovieData();
+      });
       personalizedController.loadPersonalizedMovies();
     });
   }
@@ -46,6 +88,12 @@ class _MainpageViewState extends State<MainpageView> {
   void _initializeMovieData() {
     trendingMovies = Api().getTrendingMovies();
     upComingMovies = Api().getUpcomingMovies();
+
+    // Her kategori için filmler çek
+    genreMovies = {};
+    for (var genre in genres) {
+      genreMovies[genre['id']] = Api().getMoviesByGenre(genre['id']);
+    }
   }
 
   @override
@@ -94,7 +142,7 @@ class _MainpageViewState extends State<MainpageView> {
       if (mounted && _lastSearchQuery == query) {
         setState(() {
           // Sonuçları filtrele - boş veya null posterpath'li filmleri kaldır
-          _searchResults = (results ?? [])
+          _searchResults = (results)
               .where((movie) =>
                   movie.title != null && movie.title!.toLowerCase().contains(query.toLowerCase()))
               .toList();
@@ -107,7 +155,7 @@ class _MainpageViewState extends State<MainpageView> {
           _searchResults = [];
           _isSearchLoading = false;
         });
-        _showErrorMessage('Arama sırasında bir hata oluştu');
+        _showErrorMessage(localizationController.translate('search_error'));
       }
     }
   }
@@ -116,8 +164,8 @@ class _MainpageViewState extends State<MainpageView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 3),
+        backgroundColor: ProjectColors.danger,
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -149,11 +197,20 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
+    // Her build'de controller'ı güncelle
+    try {
+      localizationController = Get.find<LocalizationController>();
+    } catch (_) {}
     return Scaffold(
       appBar: _buildAppBar(),
       drawer: _buildDrawer(context),
-      body: _isSearching ? _buildSearchBody() : _buildMainBody(),
+      body: Obx(() {
+        // Dil değiştiğinde TÜM body rebuild olur
+        final _ = localizationController.currentLanguageCode.value;
+        return _isSearching ? _buildSearchBody() : _buildMainBody();
+      }),
     );
   }
 
@@ -187,14 +244,15 @@ class _MainpageViewState extends State<MainpageView> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ).createShader(bounds),
-              child: Text(
-                'Filmexplore',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
-              ),
+              child: Obx(() => Text(
+                    localizationController.translate('filmexplore'),
+                    style: GoogleFonts.poppins(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                    ),
+                  )),
             ),
       elevation: 0,
       backgroundColor: ProjectColors.surface,
@@ -220,14 +278,15 @@ class _MainpageViewState extends State<MainpageView> {
               children: [
                 Icon(Icons.movie_filter_rounded, color: Colors.white, size: 48),
                 const SizedBox(height: 12),
-                Text(
-                  'Filmexplore',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
+                Obx(() => Text(
+                      localizationController.translate('filmexplore'),
+                      style: GoogleFonts.poppins(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    )),
               ],
             ),
           ),
@@ -236,13 +295,16 @@ class _MainpageViewState extends State<MainpageView> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
-                  title: Text(
-                    'Ayarlar',
-                    style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
-                  ),
+                  title: Obx(() => Text(
+                        localizationController.translate('settings'),
+                        style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
+                      )),
                   onTap: () {
                     Navigator.pop(context);
-                    _showSettingsComingSoon(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                    );
                   },
                 ),
                 Divider(color: ProjectColors.border),
@@ -256,14 +318,14 @@ class _MainpageViewState extends State<MainpageView> {
               child: ElevatedButton.icon(
                 onPressed: () => _launchURL(),
                 icon: const Icon(Icons.info_rounded, color: Colors.white),
-                label: Text(
-                  'Uygulama Hakkında',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
+                label: Obx(() => Text(
+                      localizationController.translate('about'),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    )),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ProjectColors.primary,
                   foregroundColor: Colors.white,
@@ -286,24 +348,11 @@ class _MainpageViewState extends State<MainpageView> {
       if (await canLaunchUrl(url)) {
         await launchUrl(url, mode: LaunchMode.externalApplication);
       } else {
-        _showErrorMessage('URL açılamadı');
+        _showErrorMessage(localizationController.translate('url_error'));
       }
     } catch (e) {
-      _showErrorMessage('Bir hata oluştu: $e');
+      _showErrorMessage('${localizationController.translate('error')}$e');
     }
-  }
-
-  void _showSettingsComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Ayarlar sayfası yakında eklenecek',
-          style: GoogleFonts.plusJakartaSans(fontSize: 14),
-        ),
-        backgroundColor: ProjectColors.warning,
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   Widget _buildSearchField() {
@@ -314,19 +363,19 @@ class _MainpageViewState extends State<MainpageView> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ProjectColors.border, width: 1),
       ),
-      child: TextField(
-        controller: _searchController,
-        autofocus: true,
-        style: GoogleFonts.roboto(color: ProjectColors.textPrimary, fontSize: 14),
-        decoration: InputDecoration(
-          hintText: 'Film ara...',
-          hintStyle: GoogleFonts.roboto(color: ProjectColors.textSecondary, fontSize: 14),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          prefixIcon: Icon(Icons.search_rounded, color: ProjectColors.textSecondary, size: 20),
-        ),
-        onChanged: _onSearchChanged,
-      ),
+      child: Obx(() => TextField(
+            controller: _searchController,
+            autofocus: true,
+            style: GoogleFonts.roboto(color: ProjectColors.textPrimary, fontSize: 14),
+            decoration: InputDecoration(
+              hintText: localizationController.translate('search_hint'),
+              hintStyle: GoogleFonts.roboto(color: ProjectColors.textSecondary, fontSize: 14),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              prefixIcon: Icon(Icons.search_rounded, color: ProjectColors.textSecondary, size: 20),
+            ),
+            onChanged: _onSearchChanged,
+          )),
     );
   }
 
@@ -366,13 +415,13 @@ class _MainpageViewState extends State<MainpageView> {
               valueColor: AlwaysStoppedAnimation<Color>(ProjectColors.primary),
             ),
             const SizedBox(height: 16),
-            Text(
-              'Aranıyor...',
-              style: GoogleFonts.roboto(
-                color: ProjectColors.textSecondary,
-                fontSize: 16,
-              ),
-            ),
+            Obx(() => Text(
+                  localizationController.translate('searching'),
+                  style: GoogleFonts.roboto(
+                    color: ProjectColors.textSecondary,
+                    fontSize: 16,
+                  ),
+                )),
           ],
         ),
       ),
@@ -397,14 +446,14 @@ class _MainpageViewState extends State<MainpageView> {
           children: [
             Icon(Icons.search_rounded, size: 64, color: ProjectColors.textSecondary),
             const SizedBox(height: 16),
-            Text(
-              'Film aramak için yukarıdaki alana yazın',
-              style: GoogleFonts.roboto(
-                color: ProjectColors.textSecondary,
-                fontSize: 16,
-              ),
-              textAlign: TextAlign.center,
-            ),
+            Obx(() => Text(
+                  localizationController.translate('search_empty_title'),
+                  style: GoogleFonts.roboto(
+                    color: ProjectColors.textSecondary,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                )),
           ],
         ),
       ),
@@ -429,22 +478,22 @@ class _MainpageViewState extends State<MainpageView> {
           children: [
             Icon(Icons.movie_outlined, size: 64, color: ProjectColors.textSecondary),
             const SizedBox(height: 16),
-            Text(
-              'Aradığınız filme ait sonuç bulunamadı',
-              style: GoogleFonts.roboto(
-                color: ProjectColors.textSecondary,
-                fontSize: 16,
-              ),
-              textAlign: TextAlign.center,
-            ),
+            Obx(() => Text(
+                  localizationController.translate('no_results'),
+                  style: GoogleFonts.roboto(
+                    color: ProjectColors.textSecondary,
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                )),
             const SizedBox(height: 8),
-            Text(
-              'Farklı bir arama terimi deneyin',
-              style: GoogleFonts.roboto(
-                color: ProjectColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
+            Obx(() => Text(
+                  localizationController.translate('try_different'),
+                  style: GoogleFonts.roboto(
+                    color: ProjectColors.textSecondary,
+                    fontSize: 14,
+                  ),
+                )),
           ],
         ),
       ),
@@ -632,6 +681,8 @@ class _MainpageViewState extends State<MainpageView> {
       child: Padding(
         padding: const EdgeInsets.all(10.0),
         child: Column(
+          // Dil değiştiğinde Column'ı yeniden oluştur
+          key: ValueKey('main_body_${localizationController.currentLanguageCode.value}'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Size Özel bölümü - EN ÜST
@@ -643,7 +694,7 @@ class _MainpageViewState extends State<MainpageView> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSectionTitle('Size Özel'),
+                    _buildSectionTitle('personalized'),
                     const SizedBox(height: 20),
                     TrendingSlider(
                         snapshot: AsyncSnapshot.withData(
@@ -655,40 +706,65 @@ class _MainpageViewState extends State<MainpageView> {
             }),
             const SizedBox(height: 32),
             // Trend Filmler
-            _buildSection('Trend Filmler', trendingMovies, MoviesSlider.new),
+            _buildSection('trending', trendingMovies, MoviesSlider.new),
             const SizedBox(height: 32),
             // Yakında Çıkacak Filmler
-            _buildSection('Yakında Çıkacak Filmler', upComingMovies, MoviesSlider.new),
+            _buildSection('upcoming', upComingMovies, MoviesSlider.new),
+            const SizedBox(height: 32),
+            // Tüm kategoriler
+            ...genres.map((genre) {
+              return Column(
+                children: [
+                  _buildSection(
+                    genre['key'],
+                    genreMovies[genre['id']]!,
+                    MoviesSlider.new,
+                  ),
+                  const SizedBox(height: 32),
+                ],
+              );
+            }).toList(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return ShaderMask(
-      shaderCallback: (bounds) => LinearGradient(
-        colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(bounds),
-      child: Text(
-        title,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 26,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
-      ),
+  Widget _buildSectionTitle(String titleKey) {
+    return Obx(
+      () {
+        // Controller'ı her seferinde taze al
+        final controller = Get.find<LocalizationController>();
+        final languageCode = controller.currentLanguageCode.value;
+
+        return ShaderMask(
+          shaderCallback: (bounds) => LinearGradient(
+            colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ).createShader(bounds),
+          child: Text(
+            controller.translate(titleKey),
+            // Key ekleyerek widget'ın yeniden oluşturulmasını zorla
+            key: ValueKey('$titleKey-$languageCode'),
+            style: GoogleFonts.poppins(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: 0.3,
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildSection(String title, Future<List<Movie>?> future,
+  Widget _buildSection(String titleKey, Future<List<Movie>?> future,
       Widget Function({required AsyncSnapshot snapshot}) sliderBuilder) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(title),
+        _buildSectionTitle(titleKey),
         const SizedBox(height: 20),
         FutureBuilder(
           future: future,

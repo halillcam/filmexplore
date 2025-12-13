@@ -1,122 +1,107 @@
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/widgets/constant.dart';
-import 'package:dio/dio.dart';
-import 'dart:convert';
+import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/services/base_service.dart';
+import 'package:get/get.dart';
 
-class Api {
-  static const _baseUrl = 'https://api.themoviedb.org/3';
-  static const _apiKey = Constant.apiKey;
-  static const _language = ProjectLanguages.trLanguage;
+/// API servisler - TMDB ile iletişim
+class Api extends BaseService {
+  static const String _apiKey = Constant.apiKey;
 
-  static final Dio _dio = Dio(
-    BaseOptions(
-      baseUrl: _baseUrl,
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      contentType: 'application/json',
-    ),
-  );
+  /// Localization controller'ı al
+  LocalizationController get _localizationController {
+    try {
+      return Get.find<LocalizationController>();
+    } catch (e) {
+      Get.put(LocalizationController());
+      return Get.find<LocalizationController>();
+    }
+  }
+
+  /// Mevcut dil kodunu al
+  String get _language => _localizationController.getLanguageCode();
 
   String get _trendingUrl => '/trending/movie/day?api_key=$_apiKey&language=$_language';
   String get _upComingUrl => '/movie/upcoming?api_key=$_apiKey&language=$_language';
 
+  /// Trend filmleri getir
   Future<List<Movie>> getTrendingMovies() async {
-    try {
-      final response = await _dio.get(_trendingUrl);
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data as Map<String, dynamic>?;
-        final results = data?['results'];
-        if (results is List && results.isNotEmpty) {
-          return results
-              .map((movie) {
-                try {
-                  return Movie.fromJson(movie as Map<String, dynamic>);
-                } catch (e) {
-                  print('Film parse hatası: $e, movie: $movie');
-                  return null;
-                }
-              })
-              .whereType<Movie>()
-              .toList();
-        }
-      }
-      print('getTrendingMovies: Beklenen format bulunamadı');
-      return [];
-    } on DioException catch (e) {
-      print('getTrendingMovies Dio hatası: ${e.message}, statusCode: ${e.response?.statusCode}');
-      return [];
-    } catch (e) {
-      print('getTrendingMovies genel hatası: $e');
-      return [];
-    }
+    return await safeApiCall<List<Movie>>(
+          () async {
+            final response = await dio.get(_trendingUrl);
+            return _parseMovieList(response.data);
+          },
+          defaultValue: [],
+          onError: (error) => print('Error fetching trending movies: $error'),
+        ) ??
+        [];
   }
 
+  /// Yakında çıkacak filmleri getir
   Future<List<Movie>> getUpcomingMovies() async {
-    try {
-      final response = await _dio.get(_upComingUrl);
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data as Map<String, dynamic>?;
-        final results = data?['results'];
-        if (results is List && results.isNotEmpty) {
-          return results
-              .map((movie) {
-                try {
-                  return Movie.fromJson(movie as Map<String, dynamic>);
-                } catch (e) {
-                  print('Film parse hatası: $e, movie: $movie');
-                  return null;
-                }
-              })
-              .whereType<Movie>()
-              .toList();
-        }
-      }
-      print('getUpcomingMovies: Beklenen format bulunamadı');
-      return [];
-    } on DioException catch (e) {
-      print('getUpcomingMovies Dio hatası: ${e.message}, statusCode: ${e.response?.statusCode}');
-      return [];
-    } catch (e) {
-      print('getUpcomingMovies genel hatası: $e');
-      return [];
-    }
+    return await safeApiCall<List<Movie>>(
+          () async {
+            final response = await dio.get(_upComingUrl);
+            return _parseMovieList(response.data);
+          },
+          defaultValue: [],
+          onError: (error) => print('Error fetching upcoming movies: $error'),
+        ) ??
+        [];
   }
 
+  /// Film ara
   Future<List<Movie>> searchMovies(String query) async {
+    final url = '/search/movie?api_key=$_apiKey&query=$query&language=$_language';
+    return await safeApiCall<List<Movie>>(
+          () async {
+            final response = await dio.get(url);
+            return _parseMovieList(response.data);
+          },
+          defaultValue: [],
+          onError: (error) => print('Error searching movies: $error'),
+        ) ??
+        [];
+  }
+
+  /// Kategori ID'sine göre filmler al
+  Future<List<Movie>> getMoviesByGenre(int genreId) async {
+    final url =
+        '/discover/movie?api_key=$_apiKey&language=$_language&with_genres=$genreId&sort_by=vote_average.desc&page=1';
+    return await safeApiCall<List<Movie>>(
+          () async {
+            final response = await dio.get(url);
+            return _parseMovieList(response.data);
+          },
+          defaultValue: [],
+          onError: (error) => print('Error fetching movies by genre: $error'),
+        ) ??
+        [];
+  }
+
+  /// JSON response'u Movie list'e çevir
+  List<Movie> _parseMovieList(dynamic responseData) {
     try {
-      final url = '/search/movie?api_key=$_apiKey&query=$query&language=$_language';
-      final response = await _dio.get(url);
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data as Map<String, dynamic>?;
-        final results = data?['results'];
-        if (results is List && results.isNotEmpty) {
-          return results
-              .map((movie) {
-                try {
-                  return Movie.fromJson(movie as Map<String, dynamic>);
-                } catch (e) {
-                  print('Film parse hatası: $e, movie: $movie');
-                  return null;
-                }
-              })
-              .whereType<Movie>()
-              .toList();
-        }
+      final data = responseData as Map<String, dynamic>?;
+      final results = data?['results'];
+
+      if (results is List && results.isNotEmpty) {
+        return results
+            .map((movie) {
+              try {
+                return Movie.fromJson(movie as Map<String, dynamic>);
+              } catch (e) {
+                print('Error parsing movie: $e');
+                return null;
+              }
+            })
+            .whereType<Movie>()
+            .toList();
       }
-      print('searchMovies: Beklenen format bulunamadı');
-      return [];
-    } on DioException catch (e) {
-      print('searchMovies Dio hatası: ${e.message}, statusCode: ${e.response?.statusCode}');
       return [];
     } catch (e) {
-      print('searchMovies genel hatası: $e');
+      print('Error parsing response: $e');
       return [];
     }
   }
-}
-
-// LANGUAGES
-class ProjectLanguages {
-  static const String trLanguage = 'tr';
-  static const String engLanguage = 'en';
 }

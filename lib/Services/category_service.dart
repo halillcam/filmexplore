@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:get/get.dart';
 import '../controllers/category_controller.dart';
 
 class CategoryService {

@@ -1,6 +1,9 @@
 import 'package:filmexplore/models/schedule_model.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:get/get.dart';
+import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/colors.dart';
 
 class CalendarView extends StatefulWidget {
   const CalendarView({super.key});
@@ -14,18 +17,27 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
   bool isLoading = true;
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
+  late LocalizationController localizationController;
 
   @override
   void initState() {
     super.initState();
+    localizationController = Get.find<LocalizationController>();
     _animationController = AnimationController(
-      duration: Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
       vsync: this,
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
     );
     _loadScheduledMovies();
+
+    // Dil değiştiğinde sayfayı yenile
+    ever(localizationController.currentLanguageCode, (_) {
+      setState(() {
+        _loadScheduledMovies();
+      });
+    });
   }
 
   @override
@@ -143,16 +155,16 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.delete_sweep, color: Colors.white),
-              SizedBox(width: 8),
+              const Icon(Icons.delete_sweep, color: ProjectColors.textPrimary),
+              const SizedBox(width: 8),
               Text(
-                'Tüm filmler takvimden temizlendi!',
-                style: TextStyle(color: Colors.white),
+                localizationController.translate('all_movies_cleared'),
+                style: const TextStyle(color: ProjectColors.textPrimary),
               ),
             ],
           ),
-          backgroundColor: Colors.red[600],
-          duration: Duration(seconds: 2),
+          backgroundColor: ProjectColors.danger,
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
@@ -162,8 +174,8 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
       // Hata mesajı göster
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Filmler temizlenirken bir hata oluştu!'),
-          backgroundColor: Colors.red,
+          content: Text(localizationController.translate('clear_error')),
+          backgroundColor: ProjectColors.danger,
         ),
       );
     }
@@ -174,22 +186,23 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          backgroundColor: ProjectColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           title: Row(
             children: [
-              Icon(Icons.warning, color: Colors.orange, size: 28),
-              SizedBox(width: 8),
+              const Icon(Icons.warning, color: ProjectColors.warning, size: 28),
+              const SizedBox(width: 8),
               Text(
-                'Tümünü Temizle',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                localizationController.translate('confirm_clear_all'),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: ProjectColors.textPrimary),
               ),
             ],
           ),
           content: Text(
-            'Takvimdeki tüm filmleri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
-            style: TextStyle(fontSize: 16),
+            localizationController.translate('confirm_clear_message'),
+            style: const TextStyle(fontSize: 16, color: ProjectColors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -197,9 +210,9 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                 Navigator.of(context).pop();
               },
               child: Text(
-                'Hayır',
-                style: TextStyle(
-                  color: Colors.grey[600],
+                localizationController.translate('confirm_no'),
+                style: const TextStyle(
+                  color: ProjectColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -210,15 +223,15 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                 _clearAllMovies();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
+                backgroundColor: ProjectColors.danger,
+                foregroundColor: ProjectColors.textPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
               child: Text(
-                'Evet, Temizle',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                localizationController.translate('confirm_yes'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -234,17 +247,19 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
           children: [
             Icon(
               isWatched ? Icons.check_circle : Icons.cancel,
-              color: Colors.white,
+              color: ProjectColors.textPrimary,
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Text(
-              isWatched ? 'Film izlendi olarak işaretlendi!' : 'Film izlenmedi olarak işaretlendi!',
-              style: TextStyle(color: Colors.white),
+              isWatched 
+                  ? localizationController.translate('watched')
+                  : localizationController.translate('not_watched'),
+              style: const TextStyle(color: ProjectColors.textPrimary),
             ),
           ],
         ),
-        backgroundColor: isWatched ? Colors.green : Colors.orange,
-        duration: Duration(seconds: 2),
+        backgroundColor: isWatched ? ProjectColors.success : ProjectColors.warning,
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -252,37 +267,37 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
   }
 
   String _formatDate(DateTime date) {
-    List<String> months = [
-      'Ocak',
-      'Şubat',
-      'Mart',
-      'Nisan',
-      'Mayıs',
-      'Haziran',
-      'Temmuz',
-      'Ağustos',
-      'Eylül',
-      'Ekim',
-      'Kasım',
-      'Aralık'
+    const List<String> monthKeys = [
+      'january',
+      'february',
+      'march',
+      'april',
+      'may',
+      'june',
+      'july',
+      'august',
+      'september',
+      'october',
+      'november',
+      'december'
     ];
 
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+    return '${date.day} ${localizationController.translate(monthKeys[date.month - 1])} ${date.year}';
   }
 
   Color _getDateColor(DateTime scheduledDate, bool isWatched) {
-    if (isWatched) return Colors.green;
+    if (isWatched) return ProjectColors.success;
 
     DateTime now = DateTime.now();
     DateTime today = DateTime(now.year, now.month, now.day);
     DateTime scheduleDay = DateTime(scheduledDate.year, scheduledDate.month, scheduledDate.day);
 
     if (scheduleDay.isBefore(today)) {
-      return Colors.red; // Geçmiş tarih
+      return ProjectColors.danger; // Geçmiş tarih
     } else if (scheduleDay.isAtSameMomentAs(today)) {
-      return Colors.orange; // Bugün
+      return ProjectColors.warning; // Bugün
     } else {
-      return Colors.blue; // Gelecek tarih
+      return ProjectColors.primary; // Gelecek tarih
     }
   }
 
@@ -296,15 +311,15 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Film Takvimi",
-          style: TextStyle(fontWeight: FontWeight.bold),
+          localizationController.translate('calendar_title'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.blue[700],
-        foregroundColor: Colors.white,
+        backgroundColor: ProjectColors.primary,
+        foregroundColor: ProjectColors.textPrimary,
         elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh),
             onPressed: () {
               setState(() {
                 isLoading = true;
@@ -314,18 +329,22 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
           ),
           if (scheduledMovies.isNotEmpty)
             IconButton(
-              icon: Icon(Icons.delete_sweep),
+              icon: const Icon(Icons.delete_sweep),
               onPressed: _showClearAllDialog,
-              tooltip: 'Tümünü Temizle',
+              tooltip: localizationController.translate('clear_all'),
             ),
         ],
       ),
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.blue[700]!, Colors.blue[50]!],
+            colors: [
+              ProjectColors.scaffoldBgColor,
+              ProjectColors.surface,
+              ProjectColors.surfaceHigh,
+            ],
           ),
         ),
         child: isLoading
@@ -333,11 +352,11 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(height: 16),
+                    const CircularProgressIndicator(color: ProjectColors.primary),
+                    const SizedBox(height: 16),
                     Text(
-                      'Filmler yükleniyor...',
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      localizationController.translate('movies_loading'),
+                      style: const TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
                     ),
                   ],
                 ),
@@ -347,26 +366,26 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.movie_outlined,
                           size: 80,
-                          color: Colors.white70,
+                          color: ProjectColors.textSecondary,
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Text(
-                          'Henüz takvime film eklemediniz',
-                          style: TextStyle(
-                            color: Colors.white,
+                          localizationController.translate('no_movies'),
+                          style: const TextStyle(
+                            color: ProjectColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          'Film detay sayfasından "Takvime Ekle" butonunu kullanarak filmlerinizi planlayın',
+                          localizationController.translate('add_to_calendar'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white70,
+                          style: const TextStyle(
+                            color: ProjectColors.textSecondary,
                             fontSize: 14,
                           ),
                         ),
@@ -374,15 +393,17 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                     ),
                   )
                 : ListView.builder(
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     itemCount: scheduledMovies.length,
                     itemBuilder: (context, index) {
                       final movie = scheduledMovies[index];
                       return Card(
-                        margin: EdgeInsets.only(bottom: 12),
+                        color: ProjectColors.surface,
+                        margin: const EdgeInsets.only(bottom: 12),
                         elevation: 4,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: ProjectColors.border, width: 1),
                         ),
                         child: AnimatedBuilder(
                           animation: _scaleAnimation,
@@ -412,10 +433,10 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                             },
                                           )
                                         : Container(
-                                            color: Colors.grey[300],
-                                            child: Icon(
+                                            color: ProjectColors.surfaceHigh,
+                                            child: const Icon(
                                               Icons.movie,
-                                              color: Colors.grey[600],
+                                              color: ProjectColors.textSecondary,
                                               size: 30,
                                             ),
                                           ),
@@ -426,14 +447,14 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: movie.isWatched ? Colors.grey[600] : Colors.blue,
+                                    color: movie.isWatched ? ProjectColors.textSecondary : ProjectColors.primary,
                                     decoration: movie.isWatched ? TextDecoration.lineThrough : null,
                                   ),
                                 ),
                                 subtitle: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    SizedBox(height: 4),
+                                    const SizedBox(height: 4),
                                     Row(
                                       children: [
                                         Icon(
@@ -442,7 +463,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                           color:
                                               _getDateColor(movie.scheduledDate, movie.isWatched),
                                         ),
-                                        SizedBox(width: 4),
+                                        const SizedBox(width: 4),
                                         Text(
                                           _formatDate(movie.scheduledDate),
                                           style: TextStyle(
@@ -454,19 +475,19 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       ],
                                     ),
                                     if (movie.releaseDate != null) ...[
-                                      SizedBox(height: 2),
+                                      const SizedBox(height: 2),
                                       Row(
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.date_range,
                                             size: 14,
-                                            color: Colors.grey[600],
+                                            color: ProjectColors.textSecondary,
                                           ),
-                                          SizedBox(width: 4),
+                                          const SizedBox(width: 4),
                                           Text(
                                             'Yapım: ${movie.releaseDate}',
-                                            style: TextStyle(
-                                              color: Colors.grey[600],
+                                            style: const TextStyle(
+                                              color: ProjectColors.textSecondary,
                                               fontSize: 12,
                                             ),
                                           ),
@@ -474,19 +495,19 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       ),
                                     ],
                                     if (movie.voteAverage != null) ...[
-                                      SizedBox(height: 2),
+                                      const SizedBox(height: 2),
                                       Row(
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.star,
                                             size: 14,
-                                            color: Colors.amber,
+                                            color: ProjectColors.ratingColor,
                                           ),
-                                          SizedBox(width: 4),
+                                          const SizedBox(width: 4),
                                           Text(
                                             '${movie.voteAverage!.toStringAsFixed(1)}/10',
-                                            style: TextStyle(
-                                              color: Colors.grey[600],
+                                            style: const TextStyle(
+                                              color: ProjectColors.textSecondary,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -495,19 +516,19 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       ),
                                     ],
                                     if (movie.isWatched) ...[
-                                      SizedBox(height: 4),
+                                      const SizedBox(height: 4),
                                       Row(
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.check_circle,
                                             size: 16,
-                                            color: Colors.green,
+                                            color: ProjectColors.success,
                                           ),
-                                          SizedBox(width: 4),
+                                          const SizedBox(width: 4),
                                           Text(
                                             'İzlendi',
-                                            style: TextStyle(
-                                              color: Colors.green,
+                                            style: const TextStyle(
+                                              color: ProjectColors.success,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12,
                                             ),
@@ -521,15 +542,16 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                   onTap: () =>
                                       _toggleWatchedStatus(movie.movieKey, !movie.isWatched),
                                   child: AnimatedContainer(
-                                    duration: Duration(milliseconds: 200),
-                                    padding: EdgeInsets.all(8),
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: movie.isWatched ? Colors.green : Colors.black,
+                                      color: movie.isWatched ? ProjectColors.success : ProjectColors.surfaceHigh,
                                       borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: ProjectColors.border, width: 1),
                                     ),
                                     child: Icon(
                                       movie.isWatched ? Icons.check : Icons.check_box_outline_blank,
-                                      color: movie.isWatched ? Colors.white : Colors.grey[600],
+                                      color: movie.isWatched ? ProjectColors.textPrimary : ProjectColors.textSecondary,
                                       size: 24,
                                     ),
                                   ),
@@ -545,26 +567,3 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
     );
   }
 }
-
-// Film takvim modeli - Movie sınıfına uygun
-/*class MovieSchedule {
-  final String movieKey; // Unique key olarak title'ın hash'i kullanılacak
-  final String title;
-  final String? posterPath;
-  final String? overview;
-  final String? releaseDate;
-  final double? voteAverage;
-  final DateTime scheduledDate;
-  bool isWatched;
-
-  MovieSchedule({
-    required this.movieKey,
-    required this.title,
-    this.posterPath,
-    this.overview,
-    this.releaseDate,
-    this.voteAverage,
-    required this.scheduledDate,
-    this.isWatched = false,
-  });
-}*/

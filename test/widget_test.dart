@@ -11,7 +11,7 @@ import 'package:filmexplore/main.dart';
 
 void main() {
   testWidgets('App renders without error', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp(categoriesSelected: true));
+    await tester.pumpWidget(const MyApp(categoriesSelected: true, languageSelected: true));
     expect(find.byType(MaterialApp), findsOneWidget);
     // Ana sayfa veya giriş ekranı yüklendi mi kontrolü
     expect(find.byType(Scaffold), findsWidgets);

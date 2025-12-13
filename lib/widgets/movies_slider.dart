@@ -17,7 +17,8 @@ class MoviesSlider extends StatelessWidget {
       child: ListView.builder(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
-          itemCount: snapshot.data.length,
+          shrinkWrap: true,
+          itemCount: snapshot.data?.length ?? 0,
           itemBuilder: (context, index) {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),

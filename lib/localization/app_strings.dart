@@ -1,0 +1,110 @@
+/// Tüm uygulama string'lerinin key'lerini merkezi olarak yönetir
+/// Localization ile uyumlu çalışır
+/// AppLocalization.translate() ile birlikte kullanılır
+class AppStrings {
+  // ==================== AppBar & Navigation ====================
+  static const String filmexplore = 'filmexplore';
+  static const String search = 'search';
+  static const String calendar = 'calendar';
+  static const String settings = 'settings';
+  static const String about = 'about';
+
+  // ==================== Language Selection Screen ====================
+  static const String selectLanguage = 'select_language';
+  static const String languageSubtitle = 'language_subtitle';
+  static const String continueButton = 'continue';
+
+  // ==================== Category Selection Screen ====================
+  static const String selectCategories = 'select_categories';
+  static const String categorySubtitle = 'category_subtitle';
+  static const String loadingCategories = 'loading_categories';
+  static const String selectCategoriesWarning = 'select_categories_warning';
+  static const String warning = 'warning';
+
+  // ==================== Main Page ====================
+  static const String personalized = 'personalized';
+  static const String trending = 'trending';
+  static const String upcoming = 'upcoming';
+
+  // ==================== Genres ====================
+  static const String action = 'action';
+  static const String comedy = 'comedy';
+  static const String crime = 'crime';
+  static const String documentary = 'documentary';
+  static const String drama = 'drama';
+  static const String family = 'family';
+  static const String fantasy = 'fantasy';
+  static const String history = 'history';
+  static const String horror = 'horror';
+  static const String music = 'music';
+  static const String mystery = 'mystery';
+  static const String romance = 'romance';
+  static const String scienceFiction = 'science_fiction';
+  static const String thriller = 'thriller';
+  static const String war = 'war';
+  static const String western = 'western';
+
+  // ==================== Search ====================
+  static const String searchHint = 'search_hint';
+  static const String searching = 'searching';
+  static const String searchEmptyTitle = 'search_empty_title';
+  static const String noResults = 'no_results';
+  static const String tryDifferent = 'try_different';
+  static const String searchError = 'search_error';
+
+  // ==================== Details Screen ====================
+  static const String releaseDate = 'release_date';
+  static const String rating = 'rating';
+  static const String overview = 'overview';
+  static const String noSummary = 'no_summary';
+  static const String addToCalendar = 'add_to_calendar';
+  static const String notFound = 'not_found';
+
+  // ==================== Calendar ====================
+  static const String selectDate = 'select_date';
+  static const String cancel = 'cancel';
+  static const String ok = 'ok';
+  static const String movieAdded = 'movie_added';
+  static const String dateError = 'date_error';
+  static const String calendarTitle = 'calendar_title';
+  static const String moviesLoading = 'movies_loading';
+  static const String noMovies = 'no_movies';
+  static const String refresh = 'refresh';
+  static const String clearAll = 'clear_all';
+  static const String allMoviesCleared = 'all_movies_cleared';
+  static const String clearError = 'clear_error';
+  static const String confirmClearAll = 'confirm_clear_all';
+  static const String confirmClearMessage = 'confirm_clear_message';
+  static const String confirmYes = 'confirm_yes';
+  static const String confirmNo = 'confirm_no';
+  static const String watched = 'watched';
+  static const String notWatched = 'not_watched';
+
+  // ==================== Months ====================
+  static const String january = 'january';
+  static const String february = 'february';
+  static const String march = 'march';
+  static const String april = 'april';
+  static const String may = 'may';
+  static const String june = 'june';
+  static const String july = 'july';
+  static const String august = 'august';
+  static const String september = 'september';
+  static const String october = 'october';
+  static const String november = 'november';
+  static const String december = 'december';
+
+  // ==================== Settings ====================
+  static const String language = 'language';
+  static const String languageSetting = 'language_setting';
+  static const String changeLanguage = 'change_language';
+  static const String aboutDescription = 'about_description';
+  static const String comingSoon = 'coming_soon';
+  static const String urlError = 'url_error';
+  static const String error = 'error';
+
+  // ==================== Common ====================
+  static const String errorOccurred = 'error_occurred';
+  static const String loading = 'loading';
+  static const String unknownMovie = 'unknown_movie';
+}

@@ -1,21 +1,29 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
+import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'views/language_selection_screen.dart';
 import 'views/category_selection_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Localization controller'ı initialize et
+  Get.put(LocalizationController());
+
   final prefs = await SharedPreferences.getInstance();
+  final languageSelected = prefs.getBool('language_selected') ?? false;
   final categoriesSelected = prefs.getBool('categories_selected') ?? false;
-  runApp(MyApp(categoriesSelected: categoriesSelected));
+  runApp(MyApp(languageSelected: languageSelected, categoriesSelected: categoriesSelected));
 }
 
 class MyApp extends StatelessWidget {
+  final bool languageSelected;
   final bool categoriesSelected;
-  const MyApp({super.key, required this.categoriesSelected});
+  const MyApp({super.key, required this.languageSelected, required this.categoriesSelected});
   @override
   Widget build(BuildContext context) {
     final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme);
@@ -87,10 +95,13 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      initialRoute: categoriesSelected ? '/main' : '/category',
+      initialRoute: languageSelected && categoriesSelected
+          ? '/main'
+          : (languageSelected ? '/category' : '/language'),
       getPages: [
-        GetPage(name: '/main', page: () => const MainpageView()),
+        GetPage(name: '/language', page: () => const LanguageSelectionScreen()),
         GetPage(name: '/category', page: () => CategorySelectionScreen()),
+        GetPage(name: '/main', page: () => const MainpageView()),
       ],
     );
   }
