@@ -9,6 +9,8 @@ class Movie {
   int? id;
   bool? adult;
   List<int>? genreIds;
+  String? trailerKey; // YouTube trailer key
+  List<Cast>? cast; // Film oyuncuları
 
   Movie({
     this.title,
@@ -21,9 +23,31 @@ class Movie {
     this.id,
     this.adult,
     this.genreIds,
+    this.trailerKey,
+    this.cast,
   });
 
   factory Movie.fromJson(Map<String, dynamic> json) {
+    // Trailer bilgisi
+    String? trailerKey;
+    if (json['videos'] != null && json['videos']['results'] != null) {
+      final videos = json['videos']['results'] as List;
+      final trailer = videos.firstWhere(
+        (video) => video['type'] == 'Trailer' && video['site'] == 'YouTube',
+        orElse: () => null,
+      );
+      if (trailer != null) {
+        trailerKey = trailer['key'];
+      }
+    }
+
+    // Oyuncu bilgisi
+    List<Cast>? cast;
+    if (json['credits'] != null && json['credits']['cast'] != null) {
+      final castList = json['credits']['cast'] as List;
+      cast = castList.take(10).map((c) => Cast.fromJson(c)).toList();
+    }
+
     return Movie(
       id: json['id'] as int?,
       title: json['title'] as String?,
@@ -35,6 +59,31 @@ class Movie {
       adult: json['adult'] as bool?,
       voteAverage: (json['vote_average'] as num?)?.toDouble(),
       genreIds: (json['genre_ids'] as List?)?.cast<int>(),
+      trailerKey: trailerKey,
+      cast: cast,
+    );
+  }
+}
+
+class Cast {
+  int? id;
+  String? name;
+  String? character;
+  String? profilePath;
+
+  Cast({
+    this.id,
+    this.name,
+    this.character,
+    this.profilePath,
+  });
+
+  factory Cast.fromJson(Map<String, dynamic> json) {
+    return Cast(
+      id: json['id'] as int?,
+      name: json['name'] as String?,
+      character: json['character'] as String?,
+      profilePath: json['profile_path'] as String?,
     );
   }
 }

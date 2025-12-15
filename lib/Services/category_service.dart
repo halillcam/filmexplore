@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:get/get.dart';
 import '../controllers/category_controller.dart';
+import '../controllers/localization_controller.dart';
 
 class CategoryService {
   static const String apiKey = '***REMOVED***';
@@ -17,7 +19,12 @@ class CategoryService {
   static Future<void> fetchCategories(CategoryController controller) async {
     try {
       controller.isLoading.value = true;
-      final url = '/genre/movie/list?api_key=$apiKey&language=tr';
+
+      // Kullanıcının seçili dilini al
+      final localizationController = Get.find<LocalizationController>();
+      final language = localizationController.currentLanguageCode.value;
+
+      final url = '/genre/movie/list?api_key=$apiKey&language=$language';
       final response = await _dio.get(url);
 
       if (response.statusCode == 200 && response.data != null) {

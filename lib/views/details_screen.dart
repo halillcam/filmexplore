@@ -2,12 +2,14 @@ import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DetailsScreen extends StatefulWidget {
   const DetailsScreen({super.key, required this.movie});
@@ -36,6 +38,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
     } catch (e) {
       print('LocalizationController not found');
     }
+    _fetchMovieDetails();
   }
 
   Future<void> _fetchMovieDetails() async {
@@ -181,9 +184,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 _buildMovieTitle(),
                 SizedBox(height: 16),
                 _buildMovieStats(),
+                // Trailer buttonü stats'ların altında ortalanmış
+                if (_movie.trailerKey != null) ...[
+                  SizedBox(height: 16),
+                  _buildTrailerButton(localizationController),
+                ],
                 SizedBox(height: 24),
                 _buildOverviewSection(),
                 SizedBox(height: 24),
+                // Oyuncu kadrosu bölümü
+                if (_movie.cast != null && _movie.cast!.isNotEmpty) ...[
+                  _buildCastSection(localizationController),
+                  SizedBox(height: 24),
+                ],
                 Center(
                   child: ElevatedButton.icon(
                     onPressed: () => _showDatePicker(context),
@@ -378,6 +391,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
   Future<void> _showDatePicker(BuildContext context) async {
     final localizationController = Get.find<LocalizationController>();
     try {
+      // Önce tarih seç
       final DateTime? selectedDate = await showDatePicker(
         context: context,
         initialDate: DateTime.now(),
@@ -402,8 +416,41 @@ class _DetailsScreenState extends State<DetailsScreen> {
       );
 
       if (selectedDate != null) {
-        await _saveMovieToCalendar(selectedDate);
-        _showSuccessMessage(context, selectedDate);
+        // Sonra saat seç
+        final TimeOfDay? selectedTime = await showTimePicker(
+          context: context,
+          initialTime: TimeOfDay(hour: 20, minute: 0),
+          helpText: localizationController.translate('select_time'),
+          cancelText: localizationController.translate('cancel'),
+          confirmText: localizationController.translate('ok'),
+          builder: (context, child) {
+            return Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: ColorScheme.dark(
+                  primary: Colors.blue,
+                  onPrimary: Colors.white,
+                  surface: Colors.grey[900]!,
+                  onSurface: Colors.white,
+                ),
+              ),
+              child: child!,
+            );
+          },
+        );
+
+        if (selectedTime != null) {
+          // Tarih ve saati birleştir
+          final DateTime fullDateTime = DateTime(
+            selectedDate.year,
+            selectedDate.month,
+            selectedDate.day,
+            selectedTime.hour,
+            selectedTime.minute,
+          );
+
+          await _saveMovieToCalendar(fullDateTime);
+          _showSuccessMessage(context, fullDateTime);
+        }
       }
     } catch (e) {
       final localizationController = Get.find<LocalizationController>();
@@ -439,6 +486,26 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
       await prefs.setBool('movie_watched_$movieKey', false);
 
+      // Bildirim zamanla - Seçilen tarih ve saatte hatırlatma gönder
+      // Sadece gelecek tarihler için bildirim zamanla
+      if (selectedDate.isAfter(DateTime.now())) {
+        try {
+          final localizationController = Get.find<LocalizationController>();
+          await LocalNotificationService.scheduleNotification(
+            id: movie.id ?? movie.title.hashCode,
+            title: localizationController.translate('movie_reminder_title'),
+            body: localizationController
+                .translate('movie_reminder_body')
+                .replaceAll('{title}', movie.title ?? ''),
+            scheduledDate: selectedDate,
+            payload: movie.id?.toString(),
+          );
+          print('Bildirim zamanlandı: ${movie.title} - ${selectedDate.toString()}');
+        } catch (e) {
+          print('Bildirim zamanlanırken hata oluştu: $e');
+        }
+      }
+
       print('Film başarıyla takvime eklendi: ${movie.title}');
     } catch (e) {
       print('Film kaydedilirken hata oluştu: $e');
@@ -449,6 +516,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
   void _showSuccessMessage(BuildContext context, DateTime date) {
     final localizationController = Get.find<LocalizationController>();
     final formattedDate = "${date.day}/${date.month}/${date.year}";
+    final formattedTime =
+        "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -457,7 +526,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Obx(() => Text(
-                    '${movie.title} ${localizationController.translate('movie_added')} $formattedDate',
+                    '${movie.title} ${localizationController.translate('movie_added')} $formattedDate $formattedTime',
                     style: TextStyle(color: Colors.white),
                   )),
             ),
@@ -490,6 +559,175 @@ class _DetailsScreenState extends State<DetailsScreen> {
         duration: Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
+  }
+
+  Widget _buildTrailerButton(LocalizationController localizationController) {
+    return Center(
+      child: ElevatedButton(
+        onPressed: () => _openTrailer(),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: ProjectColors.primary,
+          foregroundColor: ProjectColors.youtubeWhite,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          elevation: 4,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/youtube_logo.png',
+              height: 20,
+              width: 20,
+            ),
+            const SizedBox(width: 12),
+            Text(
+              localizationController.translate('watch_trailer'),
+              style: GoogleFonts.roboto(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openTrailer() async {
+    if (_movie.trailerKey == null) return;
+
+    final url = Uri.parse('https://www.youtube.com/watch?v=${_movie.trailerKey}');
+
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Fragman açılamadı'),
+              backgroundColor: ProjectColors.danger,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: ${e.toString()}'),
+            backgroundColor: ProjectColors.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _buildCastSection(LocalizationController localizationController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Oyuncular',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Divider(color: ProjectColors.border),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 200,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _movie.cast!.length,
+            itemBuilder: (context, index) {
+              final actor = _movie.cast![index];
+              return _buildCastCard(actor);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCastCard(Cast actor) {
+    return Container(
+      width: 120,
+      margin: const EdgeInsets.only(right: 12),
+      child: Column(
+        children: [
+          Container(
+            height: 120,
+            width: 120,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: ProjectColors.border, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: actor.profilePath != null
+                  ? Image.network(
+                      "${Constant.imagePath}${actor.profilePath}",
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => _buildActorPlaceholder(),
+                    )
+                  : _buildActorPlaceholder(),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            actor.name ?? '',
+            style: GoogleFonts.roboto(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: ProjectColors.textPrimary,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            actor.character ?? '',
+            style: GoogleFonts.roboto(
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+              color: ProjectColors.textSecondary,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActorPlaceholder() {
+    return Container(
+      color: ProjectColors.surfaceHigh,
+      child: Center(
+        child: Icon(
+          Icons.person,
+          size: 48,
+          color: Colors.white54,
+        ),
       ),
     );
   }

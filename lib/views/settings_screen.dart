@@ -183,6 +183,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: Image.asset(
+                _getFlagAsset(language),
+                height: 18,
+                width: 27,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               language.name,
               style: GoogleFonts.plusJakartaSans(
@@ -270,5 +280,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
+  }
+
+  String _getFlagAsset(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.turkish:
+        return 'assets/turkey_flag.png';
+      case AppLanguage.english:
+        return 'assets/uk_flag.png';
+      case AppLanguage.spanish:
+        return 'assets/spain_flag.png';
+      case AppLanguage.german:
+        return 'assets/germany_flag.png';
+      case AppLanguage.french:
+        return 'assets/france_flag.png';
+      case AppLanguage.russian:
+        return 'assets/russian_flag.png';
+      case AppLanguage.italian:
+        return 'assets/italy_flag.png';
+    }
   }
 }

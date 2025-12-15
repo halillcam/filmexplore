@@ -101,7 +101,15 @@ class AppLocalization {
       'overview': 'Özet',
       'no_summary': 'Bu film için özet bilgisi bulunmamaktadır.',
       'add_to_calendar': 'Takvime Ekle',
+      'watch_trailer': 'Fragmanı İzle',
       'not_found': 'Poster bulunamadı',
+      'select_time': 'Hatırlatma Saati Seçin',
+      'movie_reminder_title': '🎬 Film Hatırlatıcısı',
+      'movie_reminder_body': 'Bugün "{title}" filmini izleme zamanı!',
+      'reminder_channel_name': 'Film Hatırlatıcıları',
+      'reminder_channel_desc': 'İzlenecek filmler için hatırlatıcılar',
+      'notification_permission_required':
+          'Bildirim izni gerekli. Lütfen ayarlardan bildirimleri açın.',
 
       // Calendar
       'select_date': 'İzleme tarihi seçin',
@@ -208,7 +216,15 @@ class AppLocalization {
       'overview': 'Overview',
       'no_summary': 'No summary information available for this movie.',
       'add_to_calendar': 'Add to Calendar',
+      'watch_trailer': 'Watch Trailer',
       'not_found': 'Poster not found',
+      'select_time': 'Select Reminder Time',
+      'movie_reminder_title': '🎬 Movie Reminder',
+      'movie_reminder_body': 'Today is time to watch "{title}"!',
+      'reminder_channel_name': 'Movie Reminders',
+      'reminder_channel_desc': 'Reminders for movies to watch',
+      'notification_permission_required':
+          'Notification permission required. Please enable notifications in settings.',
 
       // Calendar
       'select_date': 'Select watch date',
@@ -315,8 +331,15 @@ class AppLocalization {
       'overview': 'Resumen',
       'no_summary': 'No hay información de resumen disponible para esta película.',
       'add_to_calendar': 'Añadir al Calendario',
+      'watch_trailer': 'Ver Tráiler',
       'not_found': 'Póster no encontrado',
-
+      'select_time': 'Seleccionar Hora de Recordatorio',
+      'movie_reminder_title': '🎬 Recordatorio de Película',
+      'movie_reminder_body': '¡Hoy es momento de ver "{title}"!',
+      'reminder_channel_name': 'Recordatorios de Películas',
+      'reminder_channel_desc': 'Recordatorios para películas para ver',
+      'notification_permission_required':
+          'Se requiere permiso de notificación. Por favor, habilite las notificaciones en la configuración.',
       // Calendar
       'select_date': 'Selecciona la fecha de visualización',
       'cancel': 'Cancelar',
@@ -422,7 +445,15 @@ class AppLocalization {
       'overview': 'Zusammenfassung',
       'no_summary': 'Keine Zusammenfassungsinformationen für diesen Film verfügbar.',
       'add_to_calendar': 'Zum Kalender hinzufügen',
+      'watch_trailer': 'Trailer ansehen',
       'not_found': 'Poster nicht gefunden',
+      'select_time': 'Erinnerungszeit auswählen',
+      'movie_reminder_title': '🎬 Film-Erinnerung',
+      'movie_reminder_body': 'Heute ist Zeit, "{title}" anzuschauen!',
+      'reminder_channel_name': 'Film-Erinnerungen',
+      'reminder_channel_desc': 'Erinnerungen für Filme zum Anschauen',
+      'notification_permission_required':
+          'Benachrichtigungsberechtigung erforderlich. Bitte aktivieren Sie Benachrichtigungen in den Einstellungen.',
 
       // Calendar
       'select_date': 'Wählen Sie das Anschauen Datum',
@@ -529,8 +560,15 @@ class AppLocalization {
       'overview': 'Résumé',
       'no_summary': 'Aucune information de résumé disponible pour ce film.',
       'add_to_calendar': 'Ajouter au Calendrier',
+      'watch_trailer': 'Voir la Bande-annonce',
       'not_found': 'Affiche non trouvée',
-
+      'select_time': 'Sélectionner l’heure du rappel',
+      'movie_reminder_title': '🎬 Rappel de Film',
+      'movie_reminder_body': 'Aujourd’hui, c’est l’heure de regarder "{title}"!',
+      'reminder_channel_name': 'Rappels de Films',
+      'reminder_channel_desc': 'Rappels pour les films à regarder',
+      'notification_permission_required':
+          'Autorisation de notification requise. Veuillez activer les notifications dans les paramètres.',
       // Calendar
       'select_date': 'Sélectionnez la date de visionnage',
       'cancel': 'Annuler',
@@ -636,8 +674,15 @@ class AppLocalization {
       'overview': 'Обзор',
       'no_summary': 'Информация о содержании для этого фильма недоступна.',
       'add_to_calendar': 'Добавить в Календарь',
+      'watch_trailer': 'Смотреть трейлер',
       'not_found': 'Постер не найден',
-
+      'select_time': 'Выберите время напоминания',
+      'movie_reminder_title': '🎬 Напоминание о Фильме',
+      'movie_reminder_body': 'Сегодня время смотреть "{title}"!',
+      'reminder_channel_name': 'Напоминания о Фильмах',
+      'reminder_channel_desc': 'Напоминания для фильмов для просмотра',
+      'notification_permission_required':
+          'Требуется разрешение на уведомления. Пожалуйста, включите уведомления в настройках.',
       // Calendar
       'select_date': 'Выберите дату просмотра',
       'cancel': 'Отмена',
@@ -743,7 +788,15 @@ class AppLocalization {
       'overview': 'Trama',
       'no_summary': 'Nessuna informazione sulla trama disponibile per questo film.',
       'add_to_calendar': 'Aggiungi al Calendario',
+      'watch_trailer': 'Guarda il Trailer',
       'not_found': 'Poster non trovato',
+      'select_time': 'Seleziona Ora Promemoria',
+      'movie_reminder_title': '🎬 Promemoria Film',
+      'movie_reminder_body': 'Oggi è il momento di guardare "{title}"!',
+      'reminder_channel_name': 'Promemoria Film',
+      'reminder_channel_desc': 'Promemoria per film da guardare',
+      'notification_permission_required':
+          'Autorizzazione notifica richiesta. Si prega di abilitare le notifiche nelle impostazioni.',
 
       // Calendar
       'select_date': 'Seleziona la data di visione',

@@ -26,6 +26,11 @@ class ProjectColors {
   static const warning = Color(0xFFF59E0B);
   static const danger = Color(0xFFEF4444);
 
+  /// YouTube renkleri
+  static const youtubeRed = Color(0xFFFF0000);
+  static const youtubeDark = Color(0xFF282828);
+  static const youtubeWhite = Color(0xFFFFFFFF);
+
   /// Eski adlarla geriye dönük kullanım
   static const cardColor = surface;
   static const cardBorderColor = border;

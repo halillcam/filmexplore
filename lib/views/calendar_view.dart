@@ -196,7 +196,8 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
               const SizedBox(width: 8),
               Text(
                 localizationController.translate('confirm_clear_all'),
-                style: const TextStyle(fontWeight: FontWeight.bold, color: ProjectColors.textPrimary),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, color: ProjectColors.textPrimary),
               ),
             ],
           ),
@@ -251,7 +252,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
             ),
             const SizedBox(width: 8),
             Text(
-              isWatched 
+              isWatched
                   ? localizationController.translate('watched')
                   : localizationController.translate('not_watched'),
               style: const TextStyle(color: ProjectColors.textPrimary),
@@ -282,7 +283,10 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
       'december'
     ];
 
-    return '${date.day} ${localizationController.translate(monthKeys[date.month - 1])} ${date.year}';
+    // Tarih ve saati göster
+    final timeStr =
+        '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    return '${date.day} ${localizationController.translate(monthKeys[date.month - 1])} ${date.year} - $timeStr';
   }
 
   Color _getDateColor(DateTime scheduledDate, bool isWatched) {
@@ -447,7 +451,9 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: movie.isWatched ? ProjectColors.textSecondary : ProjectColors.primary,
+                                    color: movie.isWatched
+                                        ? ProjectColors.textSecondary
+                                        : ProjectColors.primary,
                                     decoration: movie.isWatched ? TextDecoration.lineThrough : null,
                                   ),
                                 ),
@@ -545,13 +551,17 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                     duration: const Duration(milliseconds: 200),
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: movie.isWatched ? ProjectColors.success : ProjectColors.surfaceHigh,
+                                      color: movie.isWatched
+                                          ? ProjectColors.success
+                                          : ProjectColors.surfaceHigh,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(color: ProjectColors.border, width: 1),
                                     ),
                                     child: Icon(
                                       movie.isWatched ? Icons.check : Icons.check_box_outline_blank,
-                                      color: movie.isWatched ? ProjectColors.textPrimary : ProjectColors.textSecondary,
+                                      color: movie.isWatched
+                                          ? ProjectColors.textPrimary
+                                          : ProjectColors.textSecondary,
                                       size: 24,
                                     ),
                                   ),

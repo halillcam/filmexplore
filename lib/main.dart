@@ -1,6 +1,7 @@
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
@@ -11,6 +12,9 @@ import 'views/category_selection_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Bildirim servisini başlat
+  await LocalNotificationService.initialize();
 
   // Localization controller'ı initialize et
   Get.put(LocalizationController());

@@ -79,9 +79,11 @@ class Api extends BaseService {
         [];
   }
 
-  /// Film detaylarını getir
+  /// Film detaylarını getir (trailer ve oyuncular dahil)
   Future<Movie?> getMovieDetails(int movieId) async {
-    final url = '/movie/$movieId?api_key=$_apiKey&language=$_language';
+    // append_to_response ile videos ve credits bilgilerini de alıyoruz
+    final url =
+        '/movie/$movieId?api_key=$_apiKey&language=$_language&append_to_response=videos,credits';
     return await safeApiCall<Movie?>(
       () async {
         final response = await dio.get(url);

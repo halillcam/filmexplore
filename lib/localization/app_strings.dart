@@ -58,7 +58,14 @@ class AppStrings {
   static const String overview = 'overview';
   static const String noSummary = 'no_summary';
   static const String addToCalendar = 'add_to_calendar';
+  static const String watchTrailer = 'watch_trailer';
   static const String notFound = 'not_found';
+  static const String selectTime = 'select_time';
+  static const String movieReminderTitle = 'movie_reminder_title';
+  static const String movieReminderBody = 'movie_reminder_body';
+  static const String reminderChannelName = 'reminder_channel_name';
+  static const String reminderChannelDesc = 'reminder_channel_desc';
+  static const String notificationPermissionRequired = 'notification_permission_required';
 
   // ==================== Calendar ====================
   static const String selectDate = 'select_date';
