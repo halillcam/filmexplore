@@ -3,6 +3,7 @@ import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/services/local_notification_service.dart';
+import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
 import 'package:flutter/material.dart';
@@ -459,6 +460,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
   }
 
   Future<void> _saveMovieToCalendar(DateTime selectedDate) async {
+    final localizationController = Get.find<LocalizationController>();
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -490,7 +492,34 @@ class _DetailsScreenState extends State<DetailsScreen> {
       // Sadece gelecek tarihler için bildirim zamanla
       if (selectedDate.isAfter(DateTime.now())) {
         try {
-          final localizationController = Get.find<LocalizationController>();
+          // Kullanıcının bildirim tercihini kontrol et
+          final notificationsEnabled =
+              await NotificationPreferenceService.areNotificationsEnabled();
+
+          if (!notificationsEnabled) {
+            print('Kullanıcı bildirimleri devre dışı bırakmış');
+            // Bildirim kapalı ama film yine de takvime ekleniyor
+            return;
+          }
+
+          // İzin kontrolü yap
+          final hasPermission = await LocalNotificationService.checkAndRequestPermissions();
+
+          if (!hasPermission) {
+            print('Bildirim izni verilmedi');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content:
+                      Text(localizationController.translate('notification_permission_required')),
+                  backgroundColor: ProjectColors.danger,
+                  duration: Duration(seconds: 3),
+                ),
+              );
+            }
+            return;
+          }
+
           await LocalNotificationService.scheduleNotification(
             id: movie.id ?? movie.title.hashCode,
             title: localizationController.translate('movie_reminder_title'),
@@ -634,7 +663,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Oyuncular',
+          localizationController.translate('cast'),
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w800,

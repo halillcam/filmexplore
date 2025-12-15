@@ -57,6 +57,7 @@ class AppStrings {
   static const String rating = 'rating';
   static const String overview = 'overview';
   static const String noSummary = 'no_summary';
+  static const String cast = 'cast';
   static const String addToCalendar = 'add_to_calendar';
   static const String watchTrailer = 'watch_trailer';
   static const String notFound = 'not_found';
@@ -106,6 +107,10 @@ class AppStrings {
   static const String languageSetting = 'language_setting';
   static const String changeLanguage = 'change_language';
   static const String aboutDescription = 'about_description';
+  static const String notificationsSettings = 'notifications_settings';
+  static const String enableNotifications = 'enable_notifications';
+  static const String notificationsEnabled = 'notifications_enabled';
+  static const String notificationsDisabled = 'notifications_disabled';
   static const String comingSoon = 'coming_soon';
   static const String urlError = 'url_error';
   static const String error = 'error';

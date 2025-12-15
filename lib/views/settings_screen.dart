@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/localization/app_localization.dart';
-import 'package:flutter_phoenix/flutter_phoenix.dart';
+import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -16,11 +16,20 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late LocalizationController localizationController;
+  bool _notificationsEnabled = true;
 
   @override
   void initState() {
     super.initState();
     localizationController = Get.find<LocalizationController>();
+    _loadNotificationPreference();
+  }
+
+  Future<void> _loadNotificationPreference() async {
+    final enabled = await NotificationPreferenceService.areNotificationsEnabled();
+    setState(() {
+      _notificationsEnabled = enabled;
+    });
   }
 
   @override
@@ -46,6 +55,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _buildNotificationSection(),
+                    const SizedBox(height: 24),
                     _buildLanguageSection(),
                     const SizedBox(height: 24),
                     _buildAboutSection(),
@@ -73,6 +84,111 @@ class _SettingsScreenState extends State<SettingsScreen> {
           )),
       backgroundColor: ProjectColors.surface,
       elevation: 0.5,
+    );
+  }
+
+  Widget _buildNotificationSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizationController.translate('notifications_settings'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ProjectColors.border, width: 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: _notificationsEnabled
+                      ? ProjectColors.primary.withOpacity(0.2)
+                      : ProjectColors.surfaceHigh,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  _notificationsEnabled ? Icons.notifications_active : Icons.notifications_off,
+                  color:
+                      _notificationsEnabled ? ProjectColors.primary : ProjectColors.textSecondary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localizationController.translate('enable_notifications'),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: ProjectColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _notificationsEnabled
+                          ? localizationController.translate('notifications_enabled')
+                          : localizationController.translate('notifications_disabled'),
+                      style: GoogleFonts.roboto(
+                        fontSize: 12,
+                        color: ProjectColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: _notificationsEnabled,
+                onChanged: (value) async {
+                  setState(() {
+                    _notificationsEnabled = value;
+                  });
+                  await NotificationPreferenceService.setNotificationsEnabled(value);
+
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          value
+                              ? localizationController.translate('notifications_enabled')
+                              : localizationController.translate('notifications_disabled'),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                        ),
+                        backgroundColor:
+                            value ? ProjectColors.success : ProjectColors.textSecondary,
+                        duration: const Duration(seconds: 2),
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    );
+                  }
+                },
+                activeColor: ProjectColors.primary,
+                activeTrackColor: ProjectColors.primary.withOpacity(0.5),
+                inactiveThumbColor: ProjectColors.textSecondary,
+                inactiveTrackColor: ProjectColors.surfaceHigh,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

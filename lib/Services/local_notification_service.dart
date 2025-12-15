@@ -50,7 +50,26 @@ class LocalNotificationService {
       final AndroidFlutterLocalNotificationsPlugin? androidImplementation = _notificationsPlugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-      await androidImplementation?.requestNotificationsPermission();
+      if (androidImplementation != null) {
+        await androidImplementation.requestNotificationsPermission();
+        if (kDebugMode) {
+          print('Android bildirim izni istendi');
+        }
+      }
+    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final IOSFlutterLocalNotificationsPlugin? iosImplementation = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+
+      if (iosImplementation != null) {
+        await iosImplementation.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        if (kDebugMode) {
+          print('iOS bildirim izni istendi');
+        }
+      }
     }
   }
 
@@ -94,12 +113,17 @@ class LocalNotificationService {
         'movie_reminder_channel',
         'Film Hatırlatıcıları',
         channelDescription: 'İzlenecek filmler için hatırlatıcılar',
-        importance: Importance.high,
+        importance: Importance.max,
         priority: Priority.high,
         showWhen: true,
         icon: 'ic_notification',
         enableVibration: true,
         playSound: true,
+        enableLights: true,
+        channelShowBadge: true,
+        ongoing: false,
+        autoCancel: true,
+        visibility: NotificationVisibility.public,
       );
 
       // iOS bildirim detayları
