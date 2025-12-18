@@ -40,6 +40,9 @@ class LocalNotificationService {
       },
     );
 
+    // Android için kanal oluşturmayı ve izinleri ele al
+    await _ensureAndroidNotificationChannel();
+
     // İzinleri iste
     await _requestPermissions();
   }
@@ -52,23 +55,24 @@ class LocalNotificationService {
 
       if (androidImplementation != null) {
         await androidImplementation.requestNotificationsPermission();
+        // Android 12+ için exact alarm izni (zamanlama doğruluğu için gerekli)
+        try {
+          final bool? canScheduleExact =
+              await androidImplementation.canScheduleExactNotifications();
+          if (canScheduleExact == false) {
+            await androidImplementation.requestExactAlarmsPermission();
+          }
+        } catch (_) {
+          // Eski sürümlerde mevcut değilse sessiz geç
+        }
         if (kDebugMode) {
           print('Android bildirim izni istendi');
         }
       }
     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-      final IOSFlutterLocalNotificationsPlugin? iosImplementation = _notificationsPlugin
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-
-      if (iosImplementation != null) {
-        await iosImplementation.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
-        if (kDebugMode) {
-          print('iOS bildirim izni istendi');
-        }
+      // iOS için izinler initialize sırasında DarwinInitializationSettings ile istendi.
+      if (kDebugMode) {
+        print('iOS izinleri initialize aşamasında istendi');
       }
     }
   }
@@ -85,10 +89,27 @@ class LocalNotificationService {
       if (granted == false) {
         // İzin verilmemişse tekrar iste
         final bool? result = await androidImplementation?.requestNotificationsPermission();
-        return result ?? false;
+        if (result != true) return false;
       }
 
-      return granted ?? false;
+      // Android 12+ için exact alarm iznini doğrula
+      try {
+        final bool? canScheduleExact = await androidImplementation?.canScheduleExactNotifications();
+        if (canScheduleExact == false) {
+          await androidImplementation?.requestExactAlarmsPermission();
+          final bool? grantedExact = await androidImplementation?.canScheduleExactNotifications();
+          if (grantedExact != true) {
+            if (kDebugMode) {
+              print('Exact alarm izni verilmedi: Zamanlama başarısız olabilir');
+            }
+            return false;
+          }
+        }
+      } catch (_) {
+        // API mevcut değilse sorun etme
+      }
+
+      return true;
     }
     return true; // iOS ve diğer platformlar için
   }
@@ -116,7 +137,6 @@ class LocalNotificationService {
         importance: Importance.max,
         priority: Priority.high,
         showWhen: true,
-        icon: 'ic_notification',
         enableVibration: true,
         playSound: true,
         enableLights: true,
@@ -180,5 +200,27 @@ class LocalNotificationService {
   /// Bekleyen bildirimleri listele
   static Future<List<PendingNotificationRequest>> getPendingNotifications() async {
     return await _notificationsPlugin.pendingNotificationRequests();
+  }
+
+  /// Android 8.0+ için kanalın varlığını ve önemini garanti altına al
+  static Future<void> _ensureAndroidNotificationChannel() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final AndroidFlutterLocalNotificationsPlugin? android = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return;
+    try {
+      const AndroidNotificationChannel channel = AndroidNotificationChannel(
+        'movie_reminder_channel',
+        'Film Hatırlatıcıları',
+        description: 'İzlenecek filmler için hatırlatıcılar',
+        importance: Importance.max,
+        showBadge: true,
+      );
+      await android.createNotificationChannel(channel);
+    } catch (e) {
+      if (kDebugMode) {
+        print('Kanal oluşturma hatası: $e');
+      }
+    }
   }
 }

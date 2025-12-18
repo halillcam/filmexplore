@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/localization/app_localization.dart';
 import 'package:filmexplore/colors.dart';
-import 'category_selection_screen.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});

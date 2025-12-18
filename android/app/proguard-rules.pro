@@ -32,6 +32,15 @@
 # Keep all model classes (for notifications payload)
 -keep class com.natanzdev.filmexplore.** { *; }
 
+# Google Play Core (for Flutter deferred components)
+-keep class com.google.android.play.core.** { *; }
+-keep interface com.google.android.play.core.** { *; }
+-dontwarn com.google.android.play.core.**
+
+# Flutter Play Store Split
+-keep class io.flutter.embedding.android.FlutterPlayStoreSplitApplication { *; }
+-keep class io.flutter.embedding.engine.deferredcomponents.** { *; }
+
 # Preserve line number information for debugging stack traces
 -keepattributes SourceFile,LineNumberTable
 
