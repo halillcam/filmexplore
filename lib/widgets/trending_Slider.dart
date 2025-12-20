@@ -40,7 +40,7 @@ class TrendingSlider extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -59,8 +59,7 @@ class TrendingSlider extends StatelessWidget {
                   height: 320,
                   errorBuilder: (context, error, stackTrace) => Container(
                     color: ProjectColors.surfaceHigh,
-                    child: const Icon(Icons.broken_image,
-                        color: ProjectColors.textSecondary, size: 50),
+                    child: Icon(Icons.broken_image, color: ProjectColors.textSecondary, size: 50),
                   ),
                 ),
               ),

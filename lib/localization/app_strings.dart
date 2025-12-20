@@ -111,6 +111,10 @@ class AppStrings {
   static const String enableNotifications = 'enable_notifications';
   static const String notificationsEnabled = 'notifications_enabled';
   static const String notificationsDisabled = 'notifications_disabled';
+  static const String themeSettings = 'theme_settings';
+  static const String themeMode = 'theme_mode';
+  static const String darkMode = 'dark_mode';
+  static const String lightMode = 'light_mode';
   static const String comingSoon = 'coming_soon';
   static const String urlError = 'url_error';
   static const String error = 'error';

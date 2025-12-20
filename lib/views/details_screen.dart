@@ -2,6 +2,7 @@ import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/controllers/theme_controller.dart';
 import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:filmexplore/views/calendar_view.dart';
@@ -44,11 +45,30 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   Future<void> _fetchMovieDetails() async {
     if (_movie.id == null) return;
-    final updatedMovie = await Api().getMovieDetails(_movie.id!);
-    if (updatedMovie != null && mounted) {
-      setState(() {
-        _movie = updatedMovie;
-      });
+    try {
+      final updatedMovie = await Api().getMovieDetails(_movie.id!);
+      if (updatedMovie != null && mounted) {
+        setState(() {
+          // Null olmayan alanları güncelle, null olanları eski değerlerle koru
+          _movie = Movie(
+            id: updatedMovie.id ?? _movie.id,
+            title: updatedMovie.title ?? _movie.title,
+            backDropPath: updatedMovie.backDropPath ?? _movie.backDropPath,
+            originalTitle: updatedMovie.originalTitle ?? _movie.originalTitle,
+            overview: updatedMovie.overview ?? _movie.overview,
+            posterPath: updatedMovie.posterPath ?? _movie.posterPath,
+            releaseDate: updatedMovie.releaseDate ?? _movie.releaseDate,
+            voteAverage: updatedMovie.voteAverage ?? _movie.voteAverage,
+            adult: updatedMovie.adult ?? _movie.adult,
+            genreIds: updatedMovie.genreIds ?? _movie.genreIds,
+            trailerKey: updatedMovie.trailerKey,
+            cast: updatedMovie.cast,
+          );
+        });
+      }
+    } catch (e) {
+      print('Film detayları alınamadı: $e');
+      // Hata durumunda mevcut film bilgilerini koru
     }
   }
 
@@ -57,7 +77,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
     return Scaffold(
       appBar: _buildAppBar(context),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -91,13 +111,13 @@ class _DetailsScreenState extends State<DetailsScreen> {
               MaterialPageRoute(builder: (context) => CalendarView()),
             );
           },
-          icon: const Icon(Icons.calendar_month_outlined, color: ProjectColors.textPrimary),
+          icon: Icon(Icons.calendar_month_outlined, color: ProjectColors.textPrimary),
         ),
       ],
       backgroundColor: ProjectColors.surface,
       elevation: 0.5,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
+        icon: Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
         onPressed: () => Navigator.pop(context),
       ),
     );
@@ -191,35 +211,45 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   _buildTrailerButton(localizationController),
                 ],
                 SizedBox(height: 24),
-                _buildOverviewSection(),
-                SizedBox(height: 24),
+                // Özet bölümü - sadece overview varsa göster
+                if (_movie.overview != null && _movie.overview!.trim().isNotEmpty) ...[
+                  _buildOverviewSection(),
+                  SizedBox(height: 24),
+                ],
                 // Oyuncu kadrosu bölümü
                 if (_movie.cast != null && _movie.cast!.isNotEmpty) ...[
                   _buildCastSection(localizationController),
                   SizedBox(height: 24),
                 ],
                 Center(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _showDatePicker(context),
-                    icon: const Icon(Icons.calendar_today, color: Colors.white),
-                    label: Text(
-                      localizationController.translate('add_to_calendar'),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                  child: Obx(() {
+                    final themeController = Get.find<ThemeController>();
+                    final isDark = themeController.isDarkMode.value;
+                    return ElevatedButton.icon(
+                      onPressed: () => _showDatePicker(context),
+                      icon: Icon(Icons.calendar_today,
+                          color: isDark ? Colors.white : ProjectColors.textPrimary),
+                      label: Text(
+                        localizationController.translate('add_to_calendar'),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : ProjectColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ProjectColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isDark ? ProjectColors.primary : ProjectColors.surfaceHigh,
+                        foregroundColor: isDark ? Colors.white : ProjectColors.textPrimary,
+                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: ProjectColors.border, width: 1.5),
+                        ),
+                        elevation: 2,
+                        shadowColor: ProjectColors.textSecondary.withOpacity(0.2),
                       ),
-                      elevation: 4,
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ],
             ),
@@ -267,7 +297,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -335,7 +365,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.star, color: ProjectColors.ratingColor, size: 16),
+                Icon(Icons.star, color: ProjectColors.ratingColor, size: 16),
                 const SizedBox(width: 4),
                 Text(
                   "${movie.voteAverage!.toStringAsFixed(1)}/10",
@@ -370,7 +400,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         Divider(color: ProjectColors.border),
         const SizedBox(height: 16),
         Text(
-          movie.overview ?? localizationController.translate('no_summary'),
+          movie.overview!,
           style: GoogleFonts.roboto(
             fontSize: 16,
             fontWeight: FontWeight.w400,
@@ -594,37 +624,44 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   Widget _buildTrailerButton(LocalizationController localizationController) {
     return Center(
-      child: ElevatedButton(
-        onPressed: () => _openTrailer(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: ProjectColors.primary,
-          foregroundColor: ProjectColors.youtubeWhite,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+      child: Obx(() {
+        final themeController = Get.find<ThemeController>();
+        final isDark = themeController.isDarkMode.value;
+        return ElevatedButton(
+          onPressed: () => _openTrailer(),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: isDark ? ProjectColors.primary : ProjectColors.surfaceHigh,
+            foregroundColor: isDark ? Colors.white : ProjectColors.textPrimary,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: ProjectColors.border, width: 1.5),
+            ),
+            elevation: 2,
+            shadowColor: ProjectColors.textSecondary.withOpacity(0.2),
           ),
-          elevation: 4,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              'assets/youtube_logo.png',
-              height: 20,
-              width: 20,
-            ),
-            const SizedBox(width: 12),
-            Text(
-              localizationController.translate('watch_trailer'),
-              style: GoogleFonts.roboto(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.5,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/youtube_logo.png',
+                height: 20,
+                width: 20,
               ),
-            ),
-          ],
-        ),
-      ),
+              const SizedBox(width: 12),
+              Text(
+                localizationController.translate('watch_trailer'),
+                style: GoogleFonts.roboto(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                  color: isDark ? Colors.white : ProjectColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -659,6 +696,14 @@ class _DetailsScreenState extends State<DetailsScreen> {
   }
 
   Widget _buildCastSection(LocalizationController localizationController) {
+    // Profil fotoğrafı olan oyuncuları filtrele
+    final filteredCast = _movie.cast!.where((actor) => actor.profilePath != null).toList();
+
+    // Eğer gösterilecek oyuncu yoksa bölümü gösterme
+    if (filteredCast.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -677,9 +722,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
           height: 200,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: _movie.cast!.length,
+            itemCount: filteredCast.length,
             itemBuilder: (context, index) {
-              final actor = _movie.cast![index];
+              final actor = filteredCast[index];
               return _buildCastCard(actor);
             },
           ),
@@ -710,13 +755,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: actor.profilePath != null
-                  ? Image.network(
-                      "${Constant.imagePath}${actor.profilePath}",
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _buildActorPlaceholder(),
-                    )
-                  : _buildActorPlaceholder(),
+              child: Image.network(
+                "${Constant.imagePath}${actor.profilePath}",
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => _buildActorPlaceholder(),
+              ),
             ),
           ),
           const SizedBox(height: 8),

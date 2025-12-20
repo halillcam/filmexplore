@@ -39,7 +39,7 @@ class LoadingWidget extends StatelessWidget {
             SizedBox(
               width: iconSize,
               height: iconSize,
-              child: const CircularProgressIndicator(
+              child: CircularProgressIndicator(
                 color: ProjectColors.primary,
                 strokeWidth: 3,
               ),

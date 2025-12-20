@@ -7,6 +7,7 @@ import 'package:filmexplore/widgets/movies_slider.dart';
 import 'package:filmexplore/widgets/trending_Slider.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/controllers/theme_controller.dart';
 import 'package:get/get.dart';
 import '../controllers/personalized_movie_controller.dart';
 
@@ -144,8 +145,9 @@ class _MainpageViewState extends State<MainpageView> {
       final results = await Api().searchMovies(query);
       if (mounted && _lastSearchQuery == query) {
         setState(() {
-          // Sonuçları filtrele - sadece null title olanları kaldır, API zaten arama yapıyor
-          _searchResults = (results).where((movie) => movie.title != null).toList();
+          // Sonuçları filtrele - posterPath olmayan filmleri de kaldır
+          _searchResults =
+              (results).where((movie) => movie.title != null && movie.posterPath != null).toList();
           _isSearchLoading = false;
         });
       }
@@ -215,53 +217,45 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      leading: Builder(
-        builder: (context) => IconButton(
-          onPressed: () => Scaffold.of(context).openDrawer(),
-          icon: const Icon(Icons.menu_rounded, color: ProjectColors.textPrimary),
-        ),
-      ),
-      actions: [
-        IconButton(
-          onPressed: _toggleSearch,
-          icon: Icon(_isSearching ? Icons.close : Icons.search_rounded,
-              color: ProjectColors.textPrimary),
-        ),
-        IconButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => CalendarView()),
-          ),
-          icon: const Icon(Icons.calendar_month_rounded, color: ProjectColors.textPrimary),
-        ),
-      ],
-      title: _isSearching
-          ? _buildSearchField()
-          : ShaderMask(
-              shaderCallback: (bounds) => LinearGradient(
-                colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ).createShader(bounds),
-              child: Obx(() => Text(
-                    localizationController.translate('filmexplore'),
-                    style: GoogleFonts.poppins(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  )),
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(kToolbarHeight),
+      child: Obx(() => AppBar(
+            leading: Builder(
+              builder: (context) => IconButton(
+                onPressed: () => Scaffold.of(context).openDrawer(),
+                icon: Icon(Icons.menu_rounded, color: ProjectColors.textPrimary),
+              ),
             ),
-      elevation: 0,
-      backgroundColor: ProjectColors.surface,
+            actions: [
+              IconButton(
+                onPressed: _toggleSearch,
+                icon: Icon(_isSearching ? Icons.close : Icons.search_rounded,
+                    color: ProjectColors.textPrimary),
+              ),
+              IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CalendarView()),
+                ),
+                icon: Icon(Icons.calendar_month_rounded, color: ProjectColors.textPrimary),
+              ),
+            ],
+            title: _isSearching
+                ? _buildSearchField()
+                : Image.asset(
+                    'assets/filmexplore_logo.png',
+                    height: 50,
+                    fit: BoxFit.contain,
+                  ),
+            elevation: 0,
+            backgroundColor: ProjectColors.surface,
+          )),
     );
   }
 
   Widget _buildDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: ProjectColors.scaffoldBgColor,
+      backgroundColor: ProjectColors.surface,
       child: Column(
         children: [
           DrawerHeader(
@@ -294,7 +288,7 @@ class _MainpageViewState extends State<MainpageView> {
             child: ListView(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
+                  leading: Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
                   title: Obx(() => Text(
                         localizationController.translate('settings'),
                         style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
@@ -307,7 +301,7 @@ class _MainpageViewState extends State<MainpageView> {
                     );
                   },
                 ),
-                Divider(color: ProjectColors.border),
+                Divider(color: ProjectColors.border, thickness: 1),
               ],
             ),
           ),
@@ -529,6 +523,7 @@ class _MainpageViewState extends State<MainpageView> {
       color: ProjectColors.surface,
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 4,
+      shadowColor: ProjectColors.textPrimary.withOpacity(0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: ProjectColors.border, width: 1),
@@ -555,27 +550,12 @@ class _MainpageViewState extends State<MainpageView> {
   Widget _buildMoviePoster(Movie movie) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: movie.posterPath != null
-          ? Image.network(
-              'https://image.tmdb.org/secure/t/p/w200${movie.posterPath}',
-              width: 60,
-              height: 90,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => _buildPosterPlaceholder(),
-            )
-          : _buildPosterPlaceholder(),
-    );
-  }
-
-  Widget _buildPosterPlaceholder() {
-    return Container(
-      width: 60,
-      height: 90,
-      decoration: BoxDecoration(
-        color: ProjectColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        'https://image.tmdb.org/secure/t/p/w200${movie.posterPath}',
+        width: 60,
+        height: 90,
+        fit: BoxFit.cover,
       ),
-      child: Icon(Icons.movie, color: ProjectColors.textSecondary, size: 30),
     );
   }
 
@@ -736,23 +716,19 @@ class _MainpageViewState extends State<MainpageView> {
         // Controller'ı her seferinde taze al
         final controller = Get.find<LocalizationController>();
         final languageCode = controller.currentLanguageCode.value;
+        final themeController = Get.find<ThemeController>();
 
-        return ShaderMask(
-          shaderCallback: (bounds) => LinearGradient(
-            colors: const [Color(0xFF8B5CF6), Color(0xFF22D3EE)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ).createShader(bounds),
-          child: Text(
-            controller.translate(titleKey),
-            // Key ekleyerek widget'ın yeniden oluşturulmasını zorla
-            key: ValueKey('$titleKey-$languageCode'),
-            style: GoogleFonts.poppins(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 0.3,
-            ),
+        return Text(
+          controller.translate(titleKey),
+          // Key ekleyerek widget'ın yeniden oluşturulmasını zorla
+          key: ValueKey('$titleKey-$languageCode'),
+          style: GoogleFonts.poppins(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: themeController.isDarkMode.value
+                ? ProjectColors.primary
+                : ProjectColors.textPrimary,
+            letterSpacing: 0.3,
           ),
         );
       },

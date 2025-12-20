@@ -35,24 +35,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: Builder(
         builder: (context) => IconButton(
           onPressed: () => Scaffold.of(context).openDrawer(),
-          icon: const Icon(Icons.menu_rounded, color: ProjectColors.textPrimary),
+          icon: Icon(Icons.menu_rounded, color: ProjectColors.textPrimary),
         ),
       ),
       actions: [
         if (!isSearching && onSearchToggle != null)
           IconButton(
             onPressed: onSearchToggle,
-            icon: const Icon(Icons.search_rounded, color: ProjectColors.textPrimary),
+            icon: Icon(Icons.search_rounded, color: ProjectColors.textPrimary),
           ),
         if (isSearching && onSearchToggle != null)
           IconButton(
             onPressed: onSearchToggle,
-            icon: const Icon(Icons.close, color: ProjectColors.textPrimary),
+            icon: Icon(Icons.close, color: ProjectColors.textPrimary),
           ),
         if (onCalendarPressed != null)
           IconButton(
             onPressed: onCalendarPressed,
-            icon: const Icon(Icons.calendar_month_rounded, color: ProjectColors.textPrimary),
+            icon: Icon(Icons.calendar_month_rounded, color: ProjectColors.textPrimary),
           ),
         ...?actions,
       ],

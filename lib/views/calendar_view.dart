@@ -155,11 +155,11 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.delete_sweep, color: ProjectColors.textPrimary),
+              Icon(Icons.delete_sweep, color: ProjectColors.textPrimary),
               const SizedBox(width: 8),
               Text(
                 localizationController.translate('all_movies_cleared'),
-                style: const TextStyle(color: ProjectColors.textPrimary),
+                style: TextStyle(color: ProjectColors.textPrimary),
               ),
             ],
           ),
@@ -192,18 +192,17 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
           ),
           title: Row(
             children: [
-              const Icon(Icons.warning, color: ProjectColors.warning, size: 28),
+              Icon(Icons.warning, color: ProjectColors.warning, size: 28),
               const SizedBox(width: 8),
               Text(
                 localizationController.translate('confirm_clear_all'),
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, color: ProjectColors.textPrimary),
+                style: TextStyle(fontWeight: FontWeight.bold, color: ProjectColors.textPrimary),
               ),
             ],
           ),
           content: Text(
             localizationController.translate('confirm_clear_message'),
-            style: const TextStyle(fontSize: 16, color: ProjectColors.textSecondary),
+            style: TextStyle(fontSize: 16, color: ProjectColors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -212,7 +211,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
               },
               child: Text(
                 localizationController.translate('confirm_no'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: ProjectColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -255,7 +254,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
               isWatched
                   ? localizationController.translate('watched')
                   : localizationController.translate('not_watched'),
-              style: const TextStyle(color: ProjectColors.textPrimary),
+              style: TextStyle(color: ProjectColors.textPrimary),
             ),
           ],
         ),
@@ -340,7 +339,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -356,11 +355,11 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const CircularProgressIndicator(color: ProjectColors.primary),
+                    CircularProgressIndicator(color: ProjectColors.primary),
                     const SizedBox(height: 16),
                     Text(
                       localizationController.translate('movies_loading'),
-                      style: const TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
+                      style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
                     ),
                   ],
                 ),
@@ -370,7 +369,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.movie_outlined,
                           size: 80,
                           color: ProjectColors.textSecondary,
@@ -378,7 +377,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                         const SizedBox(height: 16),
                         Text(
                           localizationController.translate('no_movies'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ProjectColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
@@ -388,7 +387,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                         Text(
                           localizationController.translate('add_to_calendar'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ProjectColors.textSecondary,
                             fontSize: 14,
                           ),
@@ -405,9 +404,10 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                         color: ProjectColors.surface,
                         margin: const EdgeInsets.only(bottom: 12),
                         elevation: 4,
+                        shadowColor: ProjectColors.textPrimary.withOpacity(0.2),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: ProjectColors.border, width: 1),
+                          side: BorderSide(color: ProjectColors.border, width: 1),
                         ),
                         child: AnimatedBuilder(
                           animation: _scaleAnimation,
@@ -415,7 +415,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                             return Transform.scale(
                               scale: movie.isWatched ? _scaleAnimation.value : 1.0,
                               child: ListTile(
-                                contentPadding: EdgeInsets.all(12),
+                                contentPadding: const EdgeInsets.all(12),
                                 leading: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: Container(
@@ -427,10 +427,10 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                             fit: BoxFit.cover,
                                             errorBuilder: (context, error, stackTrace) {
                                               return Container(
-                                                color: Colors.transparent,
+                                                color: ProjectColors.surfaceHigh,
                                                 child: Icon(
                                                   Icons.movie,
-                                                  color: Colors.transparent,
+                                                  color: ProjectColors.textSecondary,
                                                   size: 30,
                                                 ),
                                               );
@@ -438,7 +438,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                           )
                                         : Container(
                                             color: ProjectColors.surfaceHigh,
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.movie,
                                               color: ProjectColors.textSecondary,
                                               size: 30,
@@ -484,7 +484,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       const SizedBox(height: 2),
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.date_range,
                                             size: 14,
                                             color: ProjectColors.textSecondary,
@@ -492,7 +492,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                           const SizedBox(width: 4),
                                           Text(
                                             'Yapım: ${movie.releaseDate}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: ProjectColors.textSecondary,
                                               fontSize: 12,
                                             ),
@@ -504,7 +504,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       const SizedBox(height: 2),
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.star,
                                             size: 14,
                                             color: ProjectColors.ratingColor,
@@ -512,7 +512,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                           const SizedBox(width: 4),
                                           Text(
                                             '${movie.voteAverage!.toStringAsFixed(1)}/10',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: ProjectColors.textSecondary,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
@@ -525,7 +525,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                       const SizedBox(height: 4),
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.check_circle,
                                             size: 16,
                                             color: ProjectColors.success,
@@ -533,7 +533,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                           const SizedBox(width: 4),
                                           Text(
                                             'İzlendi',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: ProjectColors.success,
                                               fontWeight: FontWeight.w500,
                                               fontSize: 12,

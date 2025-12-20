@@ -37,8 +37,9 @@ class PersonalizedMovieService {
       final seenIds = <int>{};
 
       for (final genreId in categoryIds) {
+        // En az 100 oy almış ve 6.0+ puana sahip filmleri getir
         final url =
-            '/discover/movie?api_key=$apiKey&language=$languageCode&with_genres=$genreId&sort_by=vote_average.desc&page=1';
+            '/discover/movie?api_key=$apiKey&language=$languageCode&with_genres=$genreId&sort_by=vote_average.desc&vote_count.gte=100&vote_average.gte=6.0&page=1';
         print('✅ Genre $genreId için URL: $url');
 
         try {

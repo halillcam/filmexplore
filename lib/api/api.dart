@@ -66,8 +66,9 @@ class Api extends BaseService {
 
   /// Kategori ID'sine göre filmler al
   Future<List<Movie>> getMoviesByGenre(int genreId) async {
+    // En az 100 oy almış ve 6.0+ puana sahip filmleri getir
     final url =
-        '/discover/movie?api_key=$_apiKey&language=$_language&with_genres=$genreId&sort_by=vote_average.desc&page=1';
+        '/discover/movie?api_key=$_apiKey&language=$_language&with_genres=$genreId&sort_by=vote_average.desc&vote_count.gte=100&vote_average.gte=6.0&page=1';
     return await safeApiCall<List<Movie>>(
           () async {
             final response = await dio.get(url);

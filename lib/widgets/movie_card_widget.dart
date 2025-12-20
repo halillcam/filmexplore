@@ -24,7 +24,7 @@ class MovieCardWidget extends StatelessWidget {
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusLarge),
-        side: const BorderSide(color: ProjectColors.border, width: 1),
+        side: BorderSide(color: ProjectColors.border, width: 1),
       ),
       child: InkWell(
         onTap: onTap ?? () => _navigateToDetails(context),

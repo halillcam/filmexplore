@@ -49,7 +49,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       },
       child: Scaffold(
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,

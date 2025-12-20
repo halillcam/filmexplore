@@ -72,11 +72,11 @@ class CustomDrawer extends StatelessWidget {
     return ListView(
       children: [
         ListTile(
-          leading: const Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
+          leading: Icon(Icons.settings_rounded, color: ProjectColors.textPrimary),
           title: Obx(
             () => Text(
               localization.translate(AppStrings.settings),
-              style: const TextStyle(
+              style: TextStyle(
                 color: ProjectColors.textPrimary,
                 fontSize: AppConstants.fontSizeLarge,
               ),

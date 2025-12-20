@@ -34,7 +34,7 @@ class MoviesSlider extends StatelessWidget {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [ProjectColors.surfaceHigh, ProjectColors.surface],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -55,8 +55,8 @@ class MoviesSlider extends StatelessWidget {
                       width: 150,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: ProjectColors.surfaceHigh,
-                        child: const Icon(Icons.broken_image,
-                            color: ProjectColors.textSecondary, size: 40),
+                        child:
+                            Icon(Icons.broken_image, color: ProjectColors.textSecondary, size: 40),
                       ),
                     ),
                   ),

@@ -92,7 +92,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
           backgroundColor: ProjectColors.surface,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: ProjectColors.textPrimary),
+            icon: Icon(Icons.arrow_back_rounded, color: ProjectColors.textPrimary),
             onPressed: () => Get.offNamed('/language'),
           ),
           title: Obx(() => Text(
@@ -112,7 +112,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 50,
                       height: 50,
                       child: CircularProgressIndicator(
@@ -123,7 +123,7 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
                     const SizedBox(height: 24),
                     Obx(() => Text(
                           localizationController.translate('loading_categories'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ProjectColors.textSecondary,
                             fontSize: 16,
                           ),

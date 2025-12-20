@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/controllers/theme_controller.dart';
 import 'package:filmexplore/localization/app_localization.dart';
 import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
@@ -16,12 +17,18 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late LocalizationController localizationController;
+  late ThemeController themeController;
   bool _notificationsEnabled = true;
 
   @override
   void initState() {
     super.initState();
     localizationController = Get.find<LocalizationController>();
+    try {
+      themeController = Get.find<ThemeController>();
+    } catch (e) {
+      themeController = Get.put(ThemeController());
+    }
     _loadNotificationPreference();
   }
 
@@ -37,7 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: _buildAppBar(),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -57,6 +64,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _buildNotificationSection(),
                     const SizedBox(height: 24),
+                    _buildThemeSection(),
+                    const SizedBox(height: 24),
                     _buildLanguageSection(),
                     const SizedBox(height: 24),
                     _buildAboutSection(),
@@ -71,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
+        icon: Icon(Icons.arrow_back_ios, color: ProjectColors.textPrimary),
         onPressed: () => Navigator.pop(context),
       ),
       title: Obx(() => Text(
@@ -192,6 +201,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _buildThemeSection() {
+    return Obx(() => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              localizationController.translate('theme_settings'),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: ProjectColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: ProjectColors.border, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: themeController.isDarkMode.value
+                          ? ProjectColors.primary.withOpacity(0.2)
+                          : ProjectColors.warning.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      themeController.isDarkMode.value ? Icons.dark_mode : Icons.light_mode,
+                      color: themeController.isDarkMode.value
+                          ? ProjectColors.primary
+                          : ProjectColors.warning,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizationController.translate('theme_mode'),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: ProjectColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          themeController.isDarkMode.value
+                              ? localizationController.translate('dark_mode')
+                              : localizationController.translate('light_mode'),
+                          style: GoogleFonts.roboto(
+                            fontSize: 12,
+                            color: ProjectColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: themeController.isDarkMode.value,
+                    onChanged: (value) async {
+                      await themeController.setTheme(value);
+                      setState(() {}); // Rebuild UI
+                    },
+                    activeColor: ProjectColors.primary,
+                    activeTrackColor: ProjectColors.primary.withOpacity(0.5),
+                    inactiveThumbColor: ProjectColors.warning,
+                    inactiveTrackColor: ProjectColors.warning.withOpacity(0.5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ));
+  }
+
   Widget _buildLanguageSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +318,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.info_rounded, color: ProjectColors.primary, size: 20),
+              Icon(Icons.info_rounded, color: ProjectColors.primary, size: 20),
               const SizedBox(width: 12),
               Expanded(
                 child: Obx(() => Text(

@@ -28,24 +28,46 @@ class Movie {
   });
 
   factory Movie.fromJson(Map<String, dynamic> json) {
-    // Trailer bilgisi
+    // Trailer bilgisi - güvenli parse
     String? trailerKey;
-    if (json['videos'] != null && json['videos']['results'] != null) {
-      final videos = json['videos']['results'] as List;
-      final trailer = videos.firstWhere(
-        (video) => video['type'] == 'Trailer' && video['site'] == 'YouTube',
-        orElse: () => null,
-      );
-      if (trailer != null) {
-        trailerKey = trailer['key'];
+    try {
+      if (json['videos'] != null && json['videos']['results'] != null) {
+        final videos = json['videos']['results'] as List;
+        if (videos.isNotEmpty) {
+          final trailer = videos.firstWhere(
+            (video) => video['type'] == 'Trailer' && video['site'] == 'YouTube',
+            orElse: () => null,
+          );
+          if (trailer != null) {
+            trailerKey = trailer['key'] as String?;
+          }
+        }
       }
+    } catch (e) {
+      print('Error parsing trailer: $e');
     }
 
-    // Oyuncu bilgisi
+    // Oyuncu bilgisi - güvenli parse
     List<Cast>? cast;
-    if (json['credits'] != null && json['credits']['cast'] != null) {
-      final castList = json['credits']['cast'] as List;
-      cast = castList.take(10).map((c) => Cast.fromJson(c)).toList();
+    try {
+      if (json['credits'] != null && json['credits']['cast'] != null) {
+        final castList = json['credits']['cast'] as List;
+        // Oyuncu parse ederken hata olursa devam et
+        cast = castList
+            .take(10)
+            .map((c) {
+              try {
+                return Cast.fromJson(c as Map<String, dynamic>);
+              } catch (e) {
+                print('Error parsing cast member: $e');
+                return null;
+              }
+            })
+            .whereType<Cast>()
+            .toList();
+      }
+    } catch (e) {
+      print('Error parsing cast: $e');
     }
 
     return Movie(
