@@ -7,6 +7,7 @@ import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:filmexplore/views/calendar_view.dart';
 import 'package:filmexplore/widgets/constant.dart';
+import 'package:filmexplore/widgets/actor_details_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -734,59 +735,68 @@ class _DetailsScreenState extends State<DetailsScreen> {
   }
 
   Widget _buildCastCard(Cast actor) {
-    return Container(
-      width: 120,
-      margin: const EdgeInsets.only(right: 12),
-      child: Column(
-        children: [
-          Container(
-            height: 120,
-            width: 120,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: ProjectColors.border, width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
+    return InkWell(
+      onTap: () {
+        showDialog(
+          context: context,
+          builder: (context) => ActorDetailsDialog(actor: actor),
+        );
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 120,
+        margin: const EdgeInsets.only(right: 12),
+        child: Column(
+          children: [
+            Container(
+              height: 120,
+              width: 120,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ProjectColors.border, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  "${Constant.imagePath}${actor.profilePath}",
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => _buildActorPlaceholder(),
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                "${Constant.imagePath}${actor.profilePath}",
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => _buildActorPlaceholder(),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            actor.name ?? '',
-            style: GoogleFonts.roboto(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: ProjectColors.textPrimary,
+            const SizedBox(height: 8),
+            Text(
+              actor.name ?? '',
+              style: GoogleFonts.roboto(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: ProjectColors.textPrimary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            actor.character ?? '',
-            style: GoogleFonts.roboto(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              color: ProjectColors.textSecondary,
+            const SizedBox(height: 4),
+            Text(
+              actor.character ?? '',
+              style: GoogleFonts.roboto(
+                fontSize: 11,
+                fontWeight: FontWeight.w400,
+                color: ProjectColors.textSecondary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

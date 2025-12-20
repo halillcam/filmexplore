@@ -98,6 +98,49 @@ class Api extends BaseService {
     );
   }
 
+  /// Oyuncu detaylarını getir
+  Future<Map<String, dynamic>?> getActorDetails(int actorId) async {
+    final url = '/person/$actorId?api_key=$_apiKey&language=$_language';
+    return await safeApiCall<Map<String, dynamic>?>(
+      () async {
+        final response = await dio.get(url);
+        return response.data as Map<String, dynamic>?;
+      },
+      defaultValue: null,
+      onError: (error) => print('Error fetching actor details: $error'),
+    );
+  }
+
+  /// Oyuncunun oynadığı filmleri getir
+  Future<List<Movie>> getActorMovies(int actorId) async {
+    final url = '/person/$actorId/movie_credits?api_key=$_apiKey&language=$_language';
+    return await safeApiCall<List<Movie>>(
+          () async {
+            final response = await dio.get(url);
+            final data = response.data as Map<String, dynamic>?;
+            final cast = data?['cast'] as List?;
+
+            if (cast != null && cast.isNotEmpty) {
+              return cast
+                  .map((movie) {
+                    try {
+                      return Movie.fromJson(movie as Map<String, dynamic>);
+                    } catch (e) {
+                      print('Error parsing actor movie: $e');
+                      return null;
+                    }
+                  })
+                  .whereType<Movie>()
+                  .toList();
+            }
+            return [];
+          },
+          defaultValue: [],
+          onError: (error) => print('Error fetching actor movies: $error'),
+        ) ??
+        [];
+  }
+
   /// JSON response'u Movie list'e çevir
   List<Movie> _parseMovieList(dynamic responseData) {
     try {

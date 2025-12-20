@@ -119,6 +119,18 @@ class AppStrings {
   static const String urlError = 'url_error';
   static const String error = 'error';
 
+  // ==================== Actor Details ====================
+  static const String actorDetails = 'actor_details';
+  static const String biography = 'biography';
+  static const String birthday = 'birthday';
+  static const String birthPlace = 'birth_place';
+  static const String knownFor = 'known_for';
+  static const String movies = 'movies';
+  static const String actorMovies = 'actor_movies';
+  static const String noBiography = 'no_biography';
+  static const String loadingActorInfo = 'loading_actor_info';
+  static const String actorInfoError = 'actor_info_error';
+
   // ==================== Common ====================
   static const String errorOccurred = 'error_occurred';
   static const String loading = 'loading';

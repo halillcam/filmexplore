@@ -163,6 +163,18 @@ class AppLocalization {
       'url_error': 'URL açılamadı',
       'error': 'Bir hata oluştu: ',
 
+      // Actor Details
+      'actor_details': 'Oyuncu Detayları',
+      'biography': 'Biyografi',
+      'birthday': 'Doğum Tarihi',
+      'birth_place': 'Doğum Yeri',
+      'known_for': 'Tanındığı Alan',
+      'movies': 'Filmler',
+      'actor_movies': 'Oynadığı Filmler',
+      'no_biography': 'Biyografi bilgisi bulunamadı',
+      'loading_actor_info': 'Oyuncu bilgileri yükleniyor...',
+      'actor_info_error': 'Oyuncu bilgileri yüklenirken hata oluştu',
+
       // Common
       'error_occurred': 'Bir hata oluştu',
       'loading': 'Yükleniyor...',
@@ -286,7 +298,17 @@ class AppLocalization {
       'coming_soon': ' page will be added soon',
       'url_error': 'Could not open URL',
       'error': 'An error occurred: ',
-
+      // Actor Details
+      'actor_details': 'Actor Details',
+      'biography': 'Biography',
+      'birthday': 'Birthday',
+      'birth_place': 'Place of Birth',
+      'known_for': 'Known For',
+      'movies': 'Movies',
+      'actor_movies': 'Movies Appeared In',
+      'no_biography': 'No biography available',
+      'loading_actor_info': 'Loading actor information...',
+      'actor_info_error': 'Error loading actor information',
       // Common
       'error_occurred': 'An error occurred',
       'loading': 'Loading...',
@@ -408,6 +430,18 @@ class AppLocalization {
       'light_mode': 'Modo claro', 'coming_soon': ' página se añadirá pronto',
       'url_error': 'No se pudo abrir la URL',
       'error': 'Ocurrió un error: ',
+
+      // Actor Details
+      'actor_details': 'Detalles del Actor',
+      'biography': 'Biografía',
+      'birthday': 'Fecha de Nacimiento',
+      'birth_place': 'Lugar de Nacimiento',
+      'known_for': 'Conocido Por',
+      'movies': 'Películas',
+      'actor_movies': 'Películas en las que Apareció',
+      'no_biography': 'No hay biografía disponible',
+      'loading_actor_info': 'Cargando información del actor...',
+      'actor_info_error': 'Error al cargar información del actor',
 
       // Common
       'error_occurred': 'Ocurrió un error',
@@ -532,7 +566,17 @@ class AppLocalization {
       'coming_soon': ' Seite wird bald hinzugefügt',
       'url_error': 'URL konnte nicht geöffnet werden',
       'error': 'Ein Fehler ist aufgetreten: ',
-
+      // Actor Details
+      'actor_details': 'Schauspieler Details',
+      'biography': 'Biographie',
+      'birthday': 'Geburtstag',
+      'birth_place': 'Geburtsort',
+      'known_for': 'Bekannt Für',
+      'movies': 'Filme',
+      'actor_movies': 'Filme in denen er/sie mitwirkte',
+      'no_biography': 'Keine Biographie verfügbar',
+      'loading_actor_info': 'Lade Schauspieler-Informationen...',
+      'actor_info_error': 'Fehler beim Laden der Schauspieler-Informationen',
       // Common
       'error_occurred': 'Ein Fehler ist aufgetreten',
       'loading': 'Lädt...',
@@ -655,6 +699,18 @@ class AppLocalization {
       'coming_soon': ' page sera ajoutée bientôt',
       'url_error': 'Impossible d\'ouvrir l\'URL',
       'error': 'Une erreur s\'est produite : ',
+
+      // Actor Details
+      'actor_details': 'Détails de l\'Acteur',
+      'biography': 'Biographie',
+      'birthday': 'Date de Naissance',
+      'birth_place': 'Lieu de Naissance',
+      'known_for': 'Connu Pour',
+      'movies': 'Films',
+      'actor_movies': 'Films dans lesquels il/elle a joué',
+      'no_biography': 'Aucune biographie disponible',
+      'loading_actor_info': 'Chargement des informations de l\'acteur...',
+      'actor_info_error': 'Erreur lors du chargement des informations de l\'acteur',
 
       // Common
       'error_occurred': 'Une erreur s\'est produite',
@@ -779,6 +835,18 @@ class AppLocalization {
       'url_error': 'Не удалось открыть URL',
       'error': 'Произошла ошибка: ',
 
+      // Actor Details
+      'actor_details': 'Детали Актера',
+      'biography': 'Биография',
+      'birthday': 'Дата Рождения',
+      'birth_place': 'Место Рождения',
+      'known_for': 'Известен За',
+      'movies': 'Фильмы',
+      'actor_movies': 'Фильмы с участием',
+      'no_biography': 'Биография недоступна',
+      'loading_actor_info': 'Загрузка информации об актере...',
+      'actor_info_error': 'Ошибка загрузки информации об актере',
+
       // Common
       'error_occurred': 'Произошла ошибка',
       'loading': 'Загрузка...',
@@ -902,7 +970,17 @@ class AppLocalization {
       'coming_soon': ' pagina sarà aggiunta presto',
       'url_error': 'Impossibile aprire l\'URL',
       'error': 'Si è verificato un errore: ',
-
+      // Actor Details
+      'actor_details': 'Dettagli dell\'Attore',
+      'biography': 'Biografia',
+      'birthday': 'Data di Nascita',
+      'birth_place': 'Luogo di Nascita',
+      'known_for': 'Conosciuto Per',
+      'movies': 'Film',
+      'actor_movies': 'Film in cui è apparso/a',
+      'no_biography': 'Nessuna biografia disponibile',
+      'loading_actor_info': 'Caricamento informazioni attore...',
+      'actor_info_error': 'Errore nel caricamento delle informazioni dell\'attore',
       // Common
       'error_occurred': 'Si è verificato un errore',
       'loading': 'Caricamento...',
