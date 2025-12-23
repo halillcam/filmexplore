@@ -34,9 +34,6 @@ class LocalNotificationService {
       initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         // Bildirime tıklandığında yapılacak işlemler
-        if (kDebugMode) {
-          print('Bildirime tıklandı: ${response.payload}');
-        }
       },
     );
 
@@ -65,15 +62,9 @@ class LocalNotificationService {
         } catch (_) {
           // Eski sürümlerde mevcut değilse sessiz geç
         }
-        if (kDebugMode) {
-          print('Android bildirim izni istendi');
-        }
       }
     } else if (defaultTargetPlatform == TargetPlatform.iOS) {
       // iOS için izinler initialize sırasında DarwinInitializationSettings ile istendi.
-      if (kDebugMode) {
-        print('iOS izinleri initialize aşamasında istendi');
-      }
     }
   }
 
@@ -99,9 +90,6 @@ class LocalNotificationService {
           await androidImplementation?.requestExactAlarmsPermission();
           final bool? grantedExact = await androidImplementation?.canScheduleExactNotifications();
           if (grantedExact != true) {
-            if (kDebugMode) {
-              print('Exact alarm izni verilmedi: Zamanlama başarısız olabilir');
-            }
             return false;
           }
         }
@@ -169,14 +157,7 @@ class LocalNotificationService {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: payload,
       );
-
-      if (kDebugMode) {
-        print('Bildirim zamanlandı: $title - ${scheduledTZDate.toString()}');
-      }
     } catch (e) {
-      if (kDebugMode) {
-        print('Bildirim zamanlama hatası: $e');
-      }
       rethrow;
     }
   }
@@ -184,17 +165,11 @@ class LocalNotificationService {
   /// Belirli bir bildirimi iptal et
   static Future<void> cancelNotification(int id) async {
     await _notificationsPlugin.cancel(id);
-    if (kDebugMode) {
-      print('Bildirim iptal edildi: $id');
-    }
   }
 
   /// Tüm bildirimleri iptal et
   static Future<void> cancelAllNotifications() async {
     await _notificationsPlugin.cancelAll();
-    if (kDebugMode) {
-      print('Tüm bildirimler iptal edildi');
-    }
   }
 
   /// Bekleyen bildirimleri listele
@@ -218,9 +193,7 @@ class LocalNotificationService {
       );
       await android.createNotificationChannel(channel);
     } catch (e) {
-      if (kDebugMode) {
-        print('Kanal oluşturma hatası: $e');
-      }
+      // Kanal oluşturma hatası
     }
   }
 }

@@ -9,7 +9,6 @@ class ThemeService {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_themeKey) ?? true; // Varsayılan dark mode
     } catch (e) {
-      print('Tema tercihi yüklenirken hata: $e');
       return true;
     }
   }
@@ -19,9 +18,8 @@ class ThemeService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_themeKey, isDark);
-      print('Tema tercihi kaydedildi: ${isDark ? "Dark" : "Light"}');
     } catch (e) {
-      print('Tema tercihi kaydedilirken hata: $e');
+      // Tema tercihi kaydedilirken hata
     }
   }
 }

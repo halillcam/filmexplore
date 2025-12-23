@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
+import 'package:filmexplore/controllers/ad_controller.dart';
 import 'package:filmexplore/colors.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class CalendarView extends StatefulWidget {
   const CalendarView({super.key});
@@ -18,11 +20,20 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late LocalizationController localizationController;
+  late AdController _adController;
 
   @override
   void initState() {
     super.initState();
     localizationController = Get.find<LocalizationController>();
+
+    // AdController'ı initialize et
+    try {
+      _adController = Get.find<AdController>();
+    } catch (e) {
+      _adController = Get.put(AdController());
+    }
+
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -94,7 +105,6 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         isLoading = false;
       });
     } catch (e) {
-      print('Filmler yüklenirken hata: $e');
       setState(() {
         isLoading = false;
       });
@@ -121,7 +131,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
       // Toast mesajı göster
       _showStatusMessage(newStatus);
     } catch (e) {
-      print('İzlenme durumu güncellenirken hata: $e');
+      // İzlenme durumu güncellenirken hata
     }
   }
 
@@ -170,7 +180,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         ),
       );
     } catch (e) {
-      print('Filmler temizlenirken hata: $e');
+      // Filmler temizlenirken hata
       // Hata mesajı göster
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -338,241 +348,261 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
             ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              ProjectColors.scaffoldBgColor,
-              ProjectColors.surface,
-              ProjectColors.surfaceHigh,
-            ],
-          ),
-        ),
-        child: isLoading
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(color: ProjectColors.primary),
-                    const SizedBox(height: 16),
-                    Text(
-                      localizationController.translate('movies_loading'),
-                      style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
-                    ),
+      body: Column(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ProjectColors.scaffoldBgColor,
+                    ProjectColors.surface,
+                    ProjectColors.surfaceHigh,
                   ],
                 ),
-              )
-            : scheduledMovies.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.movie_outlined,
-                          size: 80,
-                          color: ProjectColors.textSecondary,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          localizationController.translate('no_movies'),
-                          style: TextStyle(
-                            color: ProjectColors.textPrimary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
+              ),
+              child: isLoading
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircularProgressIndicator(color: ProjectColors.primary),
+                          const SizedBox(height: 16),
+                          Text(
+                            localizationController.translate('movies_loading'),
+                            style: TextStyle(color: ProjectColors.textPrimary, fontSize: 16),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          localizationController.translate('add_to_calendar'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: ProjectColors.textSecondary,
-                            fontSize: 14,
+                        ],
+                      ),
+                    )
+                  : scheduledMovies.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.movie_outlined,
+                                size: 80,
+                                color: ProjectColors.textSecondary,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                localizationController.translate('no_movies'),
+                                style: TextStyle(
+                                  color: ProjectColors.textPrimary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                localizationController.translate('add_to_calendar'),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: ProjectColors.textSecondary,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: scheduledMovies.length,
-                    itemBuilder: (context, index) {
-                      final movie = scheduledMovies[index];
-                      return Card(
-                        color: ProjectColors.surface,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        elevation: 4,
-                        shadowColor: ProjectColors.textPrimary.withOpacity(0.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: ProjectColors.border, width: 1),
-                        ),
-                        child: AnimatedBuilder(
-                          animation: _scaleAnimation,
-                          builder: (context, child) {
-                            return Transform.scale(
-                              scale: movie.isWatched ? _scaleAnimation.value : 1.0,
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(12),
-                                leading: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    width: 50,
-                                    height: 75,
-                                    child: movie.posterPath != null && movie.posterPath!.isNotEmpty
-                                        ? Image.network(
-                                            _getFullPosterUrl(movie.posterPath),
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (context, error, stackTrace) {
-                                              return Container(
-                                                color: ProjectColors.surfaceHigh,
-                                                child: Icon(
-                                                  Icons.movie,
-                                                  color: ProjectColors.textSecondary,
-                                                  size: 30,
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: scheduledMovies.length,
+                          itemBuilder: (context, index) {
+                            final movie = scheduledMovies[index];
+                            return Card(
+                              color: ProjectColors.surface,
+                              margin: const EdgeInsets.only(bottom: 12),
+                              elevation: 4,
+                              shadowColor: ProjectColors.textPrimary.withOpacity(0.2),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(color: ProjectColors.border, width: 1),
+                              ),
+                              child: AnimatedBuilder(
+                                animation: _scaleAnimation,
+                                builder: (context, child) {
+                                  return Transform.scale(
+                                    scale: movie.isWatched ? _scaleAnimation.value : 1.0,
+                                    child: ListTile(
+                                      contentPadding: const EdgeInsets.all(12),
+                                      leading: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Container(
+                                          width: 50,
+                                          height: 75,
+                                          child: movie.posterPath != null &&
+                                                  movie.posterPath!.isNotEmpty
+                                              ? Image.network(
+                                                  _getFullPosterUrl(movie.posterPath),
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error, stackTrace) {
+                                                    return Container(
+                                                      color: ProjectColors.surfaceHigh,
+                                                      child: Icon(
+                                                        Icons.movie,
+                                                        color: ProjectColors.textSecondary,
+                                                        size: 30,
+                                                      ),
+                                                    );
+                                                  },
+                                                )
+                                              : Container(
+                                                  color: ProjectColors.surfaceHigh,
+                                                  child: Icon(
+                                                    Icons.movie,
+                                                    color: ProjectColors.textSecondary,
+                                                    size: 30,
+                                                  ),
                                                 ),
-                                              );
-                                            },
-                                          )
-                                        : Container(
-                                            color: ProjectColors.surfaceHigh,
-                                            child: Icon(
-                                              Icons.movie,
-                                              color: ProjectColors.textSecondary,
-                                              size: 30,
-                                            ),
-                                          ),
-                                  ),
-                                ),
-                                title: Text(
-                                  movie.title,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: movie.isWatched
-                                        ? ProjectColors.textSecondary
-                                        : ProjectColors.primary,
-                                    decoration: movie.isWatched ? TextDecoration.lineThrough : null,
-                                  ),
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.calendar_today,
-                                          size: 16,
-                                          color:
-                                              _getDateColor(movie.scheduledDate, movie.isWatched),
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          _formatDate(movie.scheduledDate),
-                                          style: TextStyle(
-                                            color:
-                                                _getDateColor(movie.scheduledDate, movie.isWatched),
-                                            fontWeight: FontWeight.w500,
+                                      ),
+                                      title: Text(
+                                        movie.title,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                          color: movie.isWatched
+                                              ? ProjectColors.textSecondary
+                                              : ProjectColors.primary,
+                                          decoration:
+                                              movie.isWatched ? TextDecoration.lineThrough : null,
+                                        ),
+                                      ),
+                                      subtitle: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.calendar_today,
+                                                size: 16,
+                                                color: _getDateColor(
+                                                    movie.scheduledDate, movie.isWatched),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                _formatDate(movie.scheduledDate),
+                                                style: TextStyle(
+                                                  color: _getDateColor(
+                                                      movie.scheduledDate, movie.isWatched),
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (movie.releaseDate != null) ...[
+                                            const SizedBox(height: 2),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.date_range,
+                                                  size: 14,
+                                                  color: ProjectColors.textSecondary,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'Yapım: ${movie.releaseDate}',
+                                                  style: TextStyle(
+                                                    color: ProjectColors.textSecondary,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                          if (movie.voteAverage != null) ...[
+                                            const SizedBox(height: 2),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.star,
+                                                  size: 14,
+                                                  color: ProjectColors.ratingColor,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  '${movie.voteAverage!.toStringAsFixed(1)}/10',
+                                                  style: TextStyle(
+                                                    color: ProjectColors.textSecondary,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                          if (movie.isWatched) ...[
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.check_circle,
+                                                  size: 16,
+                                                  color: ProjectColors.success,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'İzlendi',
+                                                  style: TextStyle(
+                                                    color: ProjectColors.success,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      trailing: GestureDetector(
+                                        onTap: () =>
+                                            _toggleWatchedStatus(movie.movieKey, !movie.isWatched),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: movie.isWatched
+                                                ? ProjectColors.success
+                                                : ProjectColors.surfaceHigh,
+                                            borderRadius: BorderRadius.circular(20),
+                                            border:
+                                                Border.all(color: ProjectColors.border, width: 1),
+                                          ),
+                                          child: Icon(
+                                            movie.isWatched
+                                                ? Icons.check
+                                                : Icons.check_box_outline_blank,
+                                            color: movie.isWatched
+                                                ? ProjectColors.textPrimary
+                                                : ProjectColors.textSecondary,
+                                            size: 24,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    if (movie.releaseDate != null) ...[
-                                      const SizedBox(height: 2),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.date_range,
-                                            size: 14,
-                                            color: ProjectColors.textSecondary,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'Yapım: ${movie.releaseDate}',
-                                            style: TextStyle(
-                                              color: ProjectColors.textSecondary,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
                                       ),
-                                    ],
-                                    if (movie.voteAverage != null) ...[
-                                      const SizedBox(height: 2),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.star,
-                                            size: 14,
-                                            color: ProjectColors.ratingColor,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            '${movie.voteAverage!.toStringAsFixed(1)}/10',
-                                            style: TextStyle(
-                                              color: ProjectColors.textSecondary,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                    if (movie.isWatched) ...[
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.check_circle,
-                                            size: 16,
-                                            color: ProjectColors.success,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'İzlendi',
-                                            style: TextStyle(
-                                              color: ProjectColors.success,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                                trailing: GestureDetector(
-                                  onTap: () =>
-                                      _toggleWatchedStatus(movie.movieKey, !movie.isWatched),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: movie.isWatched
-                                          ? ProjectColors.success
-                                          : ProjectColors.surfaceHigh,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: ProjectColors.border, width: 1),
                                     ),
-                                    child: Icon(
-                                      movie.isWatched ? Icons.check : Icons.check_box_outline_blank,
-                                      color: movie.isWatched
-                                          ? ProjectColors.textPrimary
-                                          : ProjectColors.textSecondary,
-                                      size: 24,
-                                    ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                             );
                           },
                         ),
-                      );
-                    },
-                  ),
+            ),
+          ),
+          // Banner Reklam
+          Obx(() => _adController.isBannerLoaded.value && _adController.bannerAd != null
+              ? Container(
+                  width: _adController.bannerAd!.size.width.toDouble(),
+                  height: _adController.bannerAd!.size.height.toDouble(),
+                  color: ProjectColors.surface,
+                  child: AdWidget(ad: _adController.bannerAd!),
+                )
+              : const SizedBox.shrink()),
+        ],
       ),
     );
   }

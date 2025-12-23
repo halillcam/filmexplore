@@ -8,6 +8,17 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            android {
+                if (android.hasProperty("compileOptions")) {
+                    android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                    android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

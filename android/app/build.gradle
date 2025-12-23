@@ -35,6 +35,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode.toInteger()
         versionName = flutter.versionName
+        multiDexEnabled = true
     }
 
     signingConfigs {

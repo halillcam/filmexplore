@@ -37,7 +37,6 @@ class CategoryService {
                 try {
                   return CategoryModel.fromJson(e as Map<String, dynamic>);
                 } catch (e) {
-                  print('Kategori parse hatası: $e');
                   return null;
                 }
               })
@@ -46,10 +45,8 @@ class CategoryService {
           controller.setCategories(categories);
         }
       }
-    } on DioException catch (e) {
-      print('fetchCategories Dio hatası: ${e.message}');
     } catch (e) {
-      print('fetchCategories genel hatası: $e');
+      // Dio veya genel hata
     } finally {
       controller.isLoading.value = false;
     }

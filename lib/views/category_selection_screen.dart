@@ -71,7 +71,6 @@ class _CategorySelectionScreenState extends State<CategorySelectionScreen> {
 
     // Kategorileri kaydet
     await _saveSelectedCategories(selected);
-    print('Seçilen kategoriler kaydedildi: $selected');
 
     // Bir kaç ms bekle ve sonra navigate et
     await Future.delayed(const Duration(milliseconds: 300));

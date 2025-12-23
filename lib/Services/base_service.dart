@@ -81,20 +81,19 @@ abstract class BaseService {
 class LoggingInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    print('🚀 API Request: ${options.method} ${options.path}');
-    print('📝 Parameters: ${options.queryParameters}');
+    // API request logging - production'da kapalı
     return super.onRequest(options, handler);
   }
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    print('✅ API Response: ${response.statusCode} ${response.requestOptions.path}');
+    // API response logging - production'da kapalı
     return super.onResponse(response, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    print('❌ API Error: ${err.type} ${err.message}');
+    // API error logging - production'da kapalı
     return super.onError(err, handler);
   }
 }

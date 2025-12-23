@@ -3,6 +3,7 @@ import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/api/api.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/controllers/theme_controller.dart';
+import 'package:filmexplore/controllers/ad_controller.dart';
 import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:filmexplore/Services/notification_preference_service.dart';
 import 'package:filmexplore/views/calendar_view.dart';
@@ -26,6 +27,7 @@ class DetailsScreen extends StatefulWidget {
 class _DetailsScreenState extends State<DetailsScreen> {
   late Movie _movie;
   late LocalizationController _localizationController;
+  late AdController _adController;
 
   Movie get movie => _movie;
 
@@ -39,8 +41,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
         _fetchMovieDetails();
       });
     } catch (e) {
-      print('LocalizationController not found');
+      // LocalizationController bulunamadı
     }
+
+    // AdController'ı initialize et
+    try {
+      _adController = Get.find<AdController>();
+    } catch (e) {
+      _adController = Get.put(AdController());
+    }
+
+    // Detay sayfası ziyaret sayacını artır
+    _adController.incrementDetailPageVisit();
+
     _fetchMovieDetails();
   }
 
@@ -69,8 +82,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         });
       }
     } catch (e) {
-      print('Film detayları alınamadı: $e');
-      // Hata durumunda mevcut film bilgilerini koru
+      // Film detayları alınamadı
     }
   }
 
@@ -486,8 +498,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
             selectedTime.minute,
           );
 
+          // Önce takvime kaydet
           await _saveMovieToCalendar(fullDateTime);
           _showSuccessMessage(context, fullDateTime);
+
+          // Sonra reklam göster
+          await _adController.showInterstitialAd();
         }
       }
     } catch (e) {
@@ -534,7 +550,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
               await NotificationPreferenceService.areNotificationsEnabled();
 
           if (!notificationsEnabled) {
-            print('Kullanıcı bildirimleri devre dışı bırakmış');
             // Bildirim kapalı ama film yine de takvime ekleniyor
             return;
           }
@@ -543,7 +558,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
           final hasPermission = await LocalNotificationService.checkAndRequestPermissions();
 
           if (!hasPermission) {
-            print('Bildirim izni verilmedi');
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -566,15 +580,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
             scheduledDate: selectedDate,
             payload: movie.id?.toString(),
           );
-          print('Bildirim zamanlandı: ${movie.title} - ${selectedDate.toString()}');
         } catch (e) {
-          print('Bildirim zamanlanırken hata oluştu: $e');
+          // Bildirim zamanlanırken hata oluştu
         }
       }
-
-      print('Film başarıyla takvime eklendi: ${movie.title}');
     } catch (e) {
-      print('Film kaydedilirken hata oluştu: $e');
+      // Film kaydedilirken hata oluştu
       rethrow;
     }
   }

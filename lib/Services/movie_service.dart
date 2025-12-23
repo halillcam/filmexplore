@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:filmexplore/models/movie.dart';
 import 'package:filmexplore/widgets/constant.dart';
-import 'package:flutter/foundation.dart';
 
 abstract class IMovieService {
   Future<List<Movie>?> getItemToService();
@@ -36,10 +35,7 @@ class MovieService implements IMovieService {
 
 class _ShowDebug {
   static void showDioError<T>(DioException error, T type) {
-    if (kDebugMode) {
-      print(error.message);
-      print(type);
-      print("---------");
-    }
+    // Debug mode'da hataları konsola yazdırmak için
+    // if (kDebugMode) { ... } kullanılabilir
   }
 }

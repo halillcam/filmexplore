@@ -2,6 +2,7 @@ import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/views/mainpage_view.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/controllers/theme_controller.dart';
+import 'package:filmexplore/controllers/ad_controller.dart';
 import 'package:filmexplore/services/local_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'views/language_selection_screen.dart';
 import 'views/category_selection_screen.dart';
+import 'views/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +22,7 @@ void main() async {
   // Controllers'ı initialize et
   Get.put(LocalizationController());
   Get.put(ThemeController());
+  Get.put(AdController()); // Reklam controller'ını başlat
 
   final prefs = await SharedPreferences.getInstance();
   final languageSelected = prefs.getBool('language_selected') ?? false;
@@ -123,10 +126,15 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-        initialRoute: languageSelected && categoriesSelected
-            ? '/main'
-            : (languageSelected ? '/category' : '/language'),
+        initialRoute: '/splash',
         getPages: [
+          GetPage(
+            name: '/splash',
+            page: () => SplashScreen(
+              languageSelected: languageSelected,
+              categoriesSelected: categoriesSelected,
+            ),
+          ),
           GetPage(name: '/language', page: () => const LanguageSelectionScreen()),
           GetPage(name: '/category', page: () => CategorySelectionScreen()),
           GetPage(name: '/main', page: () => const MainpageView()),
