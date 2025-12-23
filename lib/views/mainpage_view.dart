@@ -305,30 +305,100 @@ class _MainpageViewState extends State<MainpageView> {
               ],
             ),
           ),
+          // Uygulama Hakkında Card
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _launchURL(),
-                icon: const Icon(Icons.info_rounded, color: Colors.white),
-                label: Obx(() => Text(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(() => Text(
                       localizationController.translate('about'),
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: ProjectColors.textPrimary,
                       ),
                     )),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ProjectColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: ProjectColors.border, width: 1),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.movie_filter_rounded, color: ProjectColors.primary, size: 32),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Filmexplore',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: ProjectColors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                'v1.0.0',
+                                style: GoogleFonts.roboto(
+                                  fontSize: 12,
+                                  color: ProjectColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(color: ProjectColors.border),
+                      const SizedBox(height: 8),
+                      Obx(() => Text(
+                            localizationController.translate('about_description'),
+                            style: GoogleFonts.roboto(
+                              fontSize: 12,
+                              color: ProjectColors.textSecondary,
+                              height: 1.5,
+                            ),
+                          )),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _launchURL(),
+                          icon: Icon(Icons.open_in_new, size: 16, color: Colors.white),
+                          label: Obx(() => Text(
+                                localizationController.translate('privacy_policy'),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              )),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ProjectColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -337,7 +407,7 @@ class _MainpageViewState extends State<MainpageView> {
   }
 
   Future<void> _launchURL() async {
-    final Uri url = Uri.parse('https://github.com/halillcam/halillcam/blob/main/filmexplore_sss');
+    final Uri url = Uri.parse('https://halillcam.github.io/Filmexplore_Privacy_Policy/');
     try {
       if (await canLaunchUrl(url)) {
         await launchUrl(url, mode: LaunchMode.externalApplication);

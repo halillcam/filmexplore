@@ -67,8 +67,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildThemeSection(),
                     const SizedBox(height: 24),
                     _buildLanguageSection(),
-                    const SizedBox(height: 24),
-                    _buildAboutSection(),
                   ],
                 ),
               ),
@@ -419,77 +417,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildAboutSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          localizationController.translate('about'),
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: ProjectColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: ProjectColors.border, width: 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.movie_filter_rounded, color: ProjectColors.primary, size: 32),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Filmexplore',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: ProjectColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'v1.0.0',
-                        style: GoogleFonts.roboto(
-                          fontSize: 12,
-                          color: ProjectColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Divider(color: ProjectColors.border),
-              const SizedBox(height: 12),
-              Obx(() => Text(
-                    localizationController.translate('about_description'),
-                    style: GoogleFonts.roboto(
-                      fontSize: 13,
-                      color: ProjectColors.textSecondary,
-                      height: 1.6,
-                    ),
-                  )),
-            ],
-          ),
-        ),
-      ],
     );
   }
 

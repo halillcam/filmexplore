@@ -175,10 +175,16 @@ class AppLocalization {
       'loading_actor_info': 'Oyuncu bilgileri yükleniyor...',
       'actor_info_error': 'Oyuncu bilgileri yüklenirken hata oluştu',
 
+      // Watch Providers
+      'watch_on': 'İzleme Platformları',
+      'justwatch_attribution': 'İzleme platformu bilgileri JustWatch tarafından sağlanmaktadır',
+      'view_all_options': 'Tüm İzleme Seçeneklerini Gör',
+
       // Common
       'error_occurred': 'Bir hata oluştu',
       'loading': 'Yükleniyor...',
       'unknown_movie': 'Bilinmeyen Film',
+      'privacy_policy': 'Gizlilik Politikası',
     },
     'en': {
       // AppBar & Navigation
@@ -313,6 +319,7 @@ class AppLocalization {
       'error_occurred': 'An error occurred',
       'loading': 'Loading...',
       'unknown_movie': 'Unknown Movie',
+      'privacy_policy': 'Privacy Policy',
     },
     'es': {
       // AppBar & Navigation
@@ -443,10 +450,16 @@ class AppLocalization {
       'loading_actor_info': 'Cargando información del actor...',
       'actor_info_error': 'Error al cargar información del actor',
 
+      // Watch Providers
+      'watch_on': 'Streaming',
+      'justwatch_attribution': 'Información de streaming proporcionada por JustWatch',
+      'view_all_options': 'Ver Todas las Opciones de Streaming',
+
       // Common
       'error_occurred': 'Ocurrió un error',
       'loading': 'Cargando...',
       'unknown_movie': 'Película Desconocida',
+      'privacy_policy': 'Política de Privacidad',
     },
     'de': {
       // AppBar & Navigation
@@ -577,10 +590,17 @@ class AppLocalization {
       'no_biography': 'Keine Biographie verfügbar',
       'loading_actor_info': 'Lade Schauspieler-Informationen...',
       'actor_info_error': 'Fehler beim Laden der Schauspieler-Informationen',
+
+      // Watch Providers
+      'watch_on': 'Streaming',
+      'justwatch_attribution': 'Streaming-Informationen bereitgestellt von JustWatch',
+      'view_all_options': 'Alle Streaming-Optionen Anzeigen',
+
       // Common
       'error_occurred': 'Ein Fehler ist aufgetreten',
       'loading': 'Lädt...',
       'unknown_movie': 'Unbekannter Film',
+      'privacy_policy': 'Datenschutzrichtlinie',
     },
     'fr': {
       // AppBar & Navigation
@@ -712,10 +732,16 @@ class AppLocalization {
       'loading_actor_info': 'Chargement des informations de l\'acteur...',
       'actor_info_error': 'Erreur lors du chargement des informations de l\'acteur',
 
+      // Watch Providers
+      'watch_on': 'Streaming',
+      'justwatch_attribution': 'Informations de streaming fournies par JustWatch',
+      'view_all_options': 'Voir Toutes les Options de Streaming',
+
       // Common
       'error_occurred': 'Une erreur s\'est produite',
       'loading': 'Chargement...',
       'unknown_movie': 'Film Inconnu',
+      'privacy_policy': 'Politique de Confidentialité',
     },
     'ru': {
       // AppBar & Navigation
@@ -847,10 +873,16 @@ class AppLocalization {
       'loading_actor_info': 'Загрузка информации об актере...',
       'actor_info_error': 'Ошибка загрузки информации об актере',
 
+      // Watch Providers
+      'watch_on': 'Стриминг',
+      'justwatch_attribution': 'Информация о стриминге предоставлена JustWatch',
+      'view_all_options': 'Смотреть Все Варианты Стриминга',
+
       // Common
       'error_occurred': 'Произошла ошибка',
       'loading': 'Загрузка...',
       'unknown_movie': 'Неизвестный Фильм',
+      'privacy_policy': 'Политика Конфиденциальности',
     },
     'it': {
       // AppBar & Navigation
@@ -981,10 +1013,17 @@ class AppLocalization {
       'no_biography': 'Nessuna biografia disponibile',
       'loading_actor_info': 'Caricamento informazioni attore...',
       'actor_info_error': 'Errore nel caricamento delle informazioni dell\'attore',
+
+      // Watch Providers
+      'watch_on': 'Streaming',
+      'justwatch_attribution': 'Informazioni di streaming fornite da JustWatch',
+      'view_all_options': 'Visualizza Tutte le Opzioni di Streaming',
+
       // Common
       'error_occurred': 'Si è verificato un errore',
       'loading': 'Caricamento...',
       'unknown_movie': 'Film Sconosciuto',
+      'privacy_policy': 'Informativa sulla Privacy',
     },
   };
 

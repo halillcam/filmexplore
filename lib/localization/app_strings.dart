@@ -131,8 +131,14 @@ class AppStrings {
   static const String loadingActorInfo = 'loading_actor_info';
   static const String actorInfoError = 'actor_info_error';
 
+  // ==================== Watch Providers ====================
+  static const String watchOn = 'watch_on';
+  static const String justwatchAttribution = 'justwatch_attribution';
+  static const String viewAllOptions = 'view_all_options';
+
   // ==================== Common ====================
   static const String errorOccurred = 'error_occurred';
   static const String loading = 'loading';
   static const String unknownMovie = 'unknown_movie';
+  static const String privacyPolicy = 'privacy_policy';
 }

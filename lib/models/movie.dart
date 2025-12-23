@@ -1,3 +1,5 @@
+import 'watch_provider.dart';
+
 class Movie {
   String? title;
   String? backDropPath;
@@ -11,6 +13,7 @@ class Movie {
   List<int>? genreIds;
   String? trailerKey; // YouTube trailer key
   List<Cast>? cast; // Film oyuncuları
+  WatchProviders? watchProviders; // İzleme platformları
 
   Movie({
     this.title,
@@ -25,6 +28,7 @@ class Movie {
     this.genreIds,
     this.trailerKey,
     this.cast,
+    this.watchProviders,
   });
 
   factory Movie.fromJson(Map<String, dynamic> json) {
@@ -70,6 +74,22 @@ class Movie {
       print('Error parsing cast: $e');
     }
 
+    // Watch Providers bilgisi - güvenli parse
+    WatchProviders? watchProviders;
+    try {
+      if (json['watch/providers'] != null && json['watch/providers']['results'] != null) {
+        final results = json['watch/providers']['results'] as Map<String, dynamic>;
+        // TR (Türkiye) için kontrol et, yoksa US (Amerika) kullan
+        if (results['TR'] != null) {
+          watchProviders = WatchProviders.fromJson(results['TR'] as Map<String, dynamic>);
+        } else if (results['US'] != null) {
+          watchProviders = WatchProviders.fromJson(results['US'] as Map<String, dynamic>);
+        }
+      }
+    } catch (e) {
+      print('Error parsing watch providers: $e');
+    }
+
     return Movie(
       id: json['id'] as int?,
       title: json['title'] as String?,
@@ -83,6 +103,7 @@ class Movie {
       genreIds: (json['genre_ids'] as List?)?.cast<int>(),
       trailerKey: trailerKey,
       cast: cast,
+      watchProviders: watchProviders,
     );
   }
 }

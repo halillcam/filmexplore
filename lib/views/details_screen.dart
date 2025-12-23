@@ -64,6 +64,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             genreIds: updatedMovie.genreIds ?? _movie.genreIds,
             trailerKey: updatedMovie.trailerKey,
             cast: updatedMovie.cast,
+            watchProviders: updatedMovie.watchProviders,
           );
         });
       }
@@ -220,6 +221,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 // Oyuncu kadrosu bölümü
                 if (_movie.cast != null && _movie.cast!.isNotEmpty) ...[
                   _buildCastSection(localizationController),
+                  SizedBox(height: 24),
+                ],
+                // Watch Providers bölümü
+                if (_movie.watchProviders != null) ...[
+                  _buildWatchProvidersSection(localizationController),
                   SizedBox(height: 24),
                 ],
                 Center(
@@ -812,5 +818,193 @@ class _DetailsScreenState extends State<DetailsScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildWatchProvidersSection(LocalizationController localizationController) {
+    final providers = _movie.watchProviders?.getAllProviders() ?? [];
+
+    // Eğer gösterilecek platform yoksa bölümü gösterme
+    if (providers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizationController.translate('watch_on'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Divider(color: ProjectColors.border),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: providers.map((provider) => _buildProviderCard(provider)).toList(),
+        ),
+        const SizedBox(height: 12),
+        // JustWatch attribution
+        Row(
+          children: [
+            Icon(Icons.info_outline, size: 14, color: ProjectColors.textSecondary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                localizationController.translate('justwatch_attribution'),
+                style: GoogleFonts.roboto(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                  color: ProjectColors.textSecondary,
+                ),
+                overflow: TextOverflow.visible,
+                softWrap: true,
+              ),
+            ),
+          ],
+        ),
+        // Eğer deep link varsa göster
+        if (_movie.watchProviders?.link != null) ...[
+          const SizedBox(height: 16),
+          Center(
+            child: Obx(() {
+              final themeController = Get.find<ThemeController>();
+              final isDark = themeController.isDarkMode.value;
+              return ElevatedButton.icon(
+                onPressed: () => _openWatchProviderLink(),
+                icon: Icon(
+                  Icons.open_in_new,
+                  size: 18,
+                  color: isDark ? Colors.white : ProjectColors.textPrimary,
+                ),
+                label: Text(
+                  localizationController.translate('view_all_options'),
+                  style: GoogleFonts.roboto(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : ProjectColors.textPrimary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isDark ? ProjectColors.primary : ProjectColors.surfaceHigh,
+                  foregroundColor: isDark ? Colors.white : ProjectColors.textPrimary,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: ProjectColors.border, width: 1.5),
+                  ),
+                  elevation: 2,
+                  shadowColor: ProjectColors.textSecondary.withOpacity(0.2),
+                ),
+              );
+            }),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildProviderCard(provider) {
+    return Obx(() {
+      final themeController = Get.find<ThemeController>();
+      final isDark = themeController.isDarkMode.value;
+      return Container(
+        width: 70,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ProjectColors.border, width: 1),
+                color: isDark ? ProjectColors.surfaceHigh : Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark ? Colors.black26 : Colors.black12,
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: provider.logoPath != null
+                    ? Image.network(
+                        "${Constant.imagePath}${provider.logoPath}",
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => _buildProviderPlaceholder(),
+                      )
+                    : _buildProviderPlaceholder(),
+              ),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 70,
+              child: Text(
+                provider.providerName ?? '',
+                style: GoogleFonts.roboto(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: ProjectColors.textPrimary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildProviderPlaceholder() {
+    return Container(
+      color: ProjectColors.surfaceHigh,
+      child: Center(
+        child: Icon(
+          Icons.play_circle_outline,
+          size: 32,
+          color: Colors.white54,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openWatchProviderLink() async {
+    if (_movie.watchProviders?.link == null) return;
+
+    final url = Uri.parse(_movie.watchProviders!.link!);
+
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Link açılamadı'),
+              backgroundColor: ProjectColors.danger,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: ${e.toString()}'),
+            backgroundColor: ProjectColors.danger,
+          ),
+        );
+      }
+    }
   }
 }
