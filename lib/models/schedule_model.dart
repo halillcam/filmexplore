@@ -1,5 +1,6 @@
 class ScheduleModel {
   final String movieKey;
+  final int? movieId;
   final String title;
   final String? posterPath;
   final String? overview;
@@ -10,6 +11,7 @@ class ScheduleModel {
 
   ScheduleModel({
     required this.movieKey,
+    this.movieId,
     required this.title,
     this.posterPath,
     this.overview,

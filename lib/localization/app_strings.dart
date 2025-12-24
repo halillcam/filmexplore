@@ -73,6 +73,7 @@ class AppStrings {
   static const String cancel = 'cancel';
   static const String ok = 'ok';
   static const String movieAdded = 'movie_added';
+  static const String movieAddedSuccess = 'movie_added_success';
   static const String dateError = 'date_error';
   static const String calendarTitle = 'calendar_title';
   static const String moviesLoading = 'movies_loading';
@@ -87,6 +88,8 @@ class AppStrings {
   static const String confirmNo = 'confirm_no';
   static const String watched = 'watched';
   static const String notWatched = 'not_watched';
+  static const String watchedLabel = 'watched_label';
+  static const String productionDate = 'production_date';
 
   // ==================== Months ====================
   static const String january = 'january';
@@ -132,9 +135,9 @@ class AppStrings {
   static const String actorInfoError = 'actor_info_error';
 
   // ==================== Watch Providers ====================
-  static const String watchOn = 'watch_on';
-  static const String justwatchAttribution = 'justwatch_attribution';
-  static const String viewAllOptions = 'view_all_options';
+  static const String watchOn = 'Watch On';
+  static const String justwatchAttribution = 'JustWatch Attribution';
+  static const String viewAllOptions = 'View All WatchOptions';
 
   // ==================== Common ====================
   static const String errorOccurred = 'error_occurred';

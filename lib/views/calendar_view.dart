@@ -6,6 +6,7 @@ import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/controllers/ad_controller.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:filmexplore/api/api.dart';
 
 class CalendarView extends StatefulWidget {
   const CalendarView({super.key});
@@ -45,10 +46,73 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
 
     // Dil değiştiğinde sayfayı yenile
     ever(localizationController.currentLanguageCode, (_) {
-      setState(() {
-        _loadScheduledMovies();
-      });
+      setState(() {});
+      _updateMoviesWithCurrentLanguage();
     });
+  }
+
+  /// Dil değiştiğinde mevcut filmlerin bilgilerini API'den güncelle
+  Future<void> _updateMoviesWithCurrentLanguage() async {
+    try {
+      setState(() {
+        isLoading = true;
+      });
+
+      final prefs = await SharedPreferences.getInstance();
+      int updatedCount = 0;
+
+      for (var movie in scheduledMovies) {
+        int? movieId = movie.movieId;
+
+        // Eğer movie ID yoksa, film adından aramaya çalış
+        if (movieId == null && movie.title.isNotEmpty) {
+          try {
+            final searchResults = await Api().searchMovies(movie.title);
+            if (searchResults.isNotEmpty) {
+              // İlk sonucu kullan ve ID'yi kaydet
+              movieId = searchResults.first.id;
+              if (movieId != null) {
+                await prefs.setInt('movie_id_${movie.movieKey}', movieId);
+                print('🔍 Film ID bulundu ve kaydedildi: ${movie.title} -> $movieId');
+              }
+            }
+          } catch (e) {
+            print('⚠️ Film ID bulunamadı: ${movie.title}');
+          }
+        }
+
+        if (movieId != null) {
+          // API'den güncel film bilgilerini al
+          final updatedMovie = await Api().getMovieDetails(movieId);
+
+          if (updatedMovie != null) {
+            // Güncel bilgileri SharedPreferences'a kaydet
+            await prefs.setString(
+                'movie_title_${movie.movieKey}', updatedMovie.title ?? movie.title);
+
+            if (updatedMovie.posterPath != null) {
+              await prefs.setString('movie_poster_${movie.movieKey}', updatedMovie.posterPath!);
+            }
+
+            if (updatedMovie.overview != null) {
+              await prefs.setString('movie_overview_${movie.movieKey}', updatedMovie.overview!);
+            }
+
+            updatedCount++;
+          }
+        }
+      }
+
+      print('✅ $updatedCount film güncellendi');
+
+      // Filmleri yeniden yükle
+      await _loadScheduledMovies();
+    } catch (e) {
+      print('❌ Error updating movies: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -74,6 +138,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
             DateTime scheduledDate = DateTime.parse(dateString);
 
             // Film bilgilerini al
+            int? movieId = prefs.getInt('movie_id_$movieKey');
             String? movieTitle = prefs.getString('movie_title_$movieKey');
             String? moviePoster = prefs.getString('movie_poster_$movieKey');
             String? movieOverview = prefs.getString('movie_overview_$movieKey');
@@ -84,6 +149,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
             if (movieTitle != null) {
               movies.add(ScheduleModel(
                 movieKey: movieKey,
+                movieId: movieId,
                 title: movieTitle,
                 posterPath: moviePoster,
                 overview: movieOverview,
@@ -333,12 +399,13 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () {
+            onPressed: () async {
               setState(() {
                 isLoading = true;
               });
-              _loadScheduledMovies();
+              await _updateMoviesWithCurrentLanguage();
             },
+            tooltip: 'Refresh & Update',
           ),
           if (scheduledMovies.isNotEmpty)
             IconButton(
@@ -506,7 +573,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
-                                                  'Yapım: ${movie.releaseDate}',
+                                                  '${localizationController.translate('production_date')}: ${movie.releaseDate}',
                                                   style: TextStyle(
                                                     color: ProjectColors.textSecondary,
                                                     fontSize: 12,
@@ -547,7 +614,7 @@ class _CalendarViewState extends State<CalendarView> with TickerProviderStateMix
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
-                                                  'İzlendi',
+                                                  localizationController.translate('watched_label'),
                                                   style: TextStyle(
                                                     color: ProjectColors.success,
                                                     fontWeight: FontWeight.w500,

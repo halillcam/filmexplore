@@ -523,6 +523,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
       await prefs.setString('movie_date_$movieKey', selectedDate.toIso8601String());
       await prefs.setString('movie_title_$movieKey', movie.title ?? '');
 
+      // Film ID'sini kaydet (dil değiştiğinde güncelleme için)
+      if (movie.id != null) {
+        await prefs.setInt('movie_id_$movieKey', movie.id!);
+      }
+
       if (movie.posterPath != null) {
         await prefs.setString('movie_poster_$movieKey', movie.posterPath!);
       }
@@ -595,6 +600,13 @@ class _DetailsScreenState extends State<DetailsScreen> {
     final formattedDate = "${date.day}/${date.month}/${date.year}";
     final formattedTime =
         "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
+
+    // Çeviriyi al ve placeholder'ları değiştir
+    String message = localizationController.translate('movie_added');
+    message = message.replaceAll('{title}', movie.title ?? '');
+    message = message.replaceAll('{date}', formattedDate);
+    message = message.replaceAll('{time}', formattedTime);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -602,10 +614,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
             const Icon(Icons.check_circle, color: Colors.white),
             const SizedBox(width: 8),
             Expanded(
-              child: Obx(() => Text(
-                    '${movie.title} ${localizationController.translate('movie_added')} $formattedDate $formattedTime',
-                    style: TextStyle(color: Colors.white),
-                  )),
+              child: Text(
+                message,
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
