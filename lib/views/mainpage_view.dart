@@ -266,22 +266,13 @@ class _MainpageViewState extends State<MainpageView> {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.movie_filter_rounded, color: Colors.white, size: 48),
-                const SizedBox(height: 12),
-                Obx(() => Text(
-                      localizationController.translate('filmexplore'),
-                      style: GoogleFonts.poppins(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: 0.3,
-                      ),
-                    )),
-              ],
+            child: Center(
+              child: Image.asset(
+                'assets/filmexplore_logo.png',
+                height: 120,
+                width: 120,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           Expanded(

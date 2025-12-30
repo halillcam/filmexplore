@@ -36,8 +36,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('language_selected', true);
 
-    // Kategori seçme ekranına git - Get.offNamed kullanarak route stack'i temizle
-    Get.offNamed('/category');
+    // Onboarding ekranına git - dil seçildikten sonra onboarding gösterilmelidir
+    Get.offNamed('/onboarding');
   }
 
   @override

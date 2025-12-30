@@ -24,6 +24,7 @@ void main() {
         const MyApp(
           categoriesSelected: true,
           languageSelected: true,
+          hasSeenOnboarding: true,
         ),
       );
 

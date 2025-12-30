@@ -22,8 +22,10 @@ class AdController extends GetxController {
   static const String _bannerAdUnitId = 'ca-app-pub-9006108111281385/2638470651';
 
   // Test ID'si (test için kullan)
+  // ignore: unused_field
   static const String _testInterstitialAdUnitId =
       'ca-app-pub-3940256099942544/1033173712'; // Android test ID
+  // ignore: unused_field
   static const String _testBannerAdUnitId =
       'ca-app-pub-3940256099942544/9214589741'; // Android banner test ID
 

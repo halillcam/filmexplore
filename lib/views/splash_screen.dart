@@ -5,11 +5,13 @@ import 'package:get/get.dart';
 class SplashScreen extends StatefulWidget {
   final bool languageSelected;
   final bool categoriesSelected;
+  final bool hasSeenOnboarding;
 
   const SplashScreen({
     super.key,
     required this.languageSelected,
     required this.categoriesSelected,
+    required this.hasSeenOnboarding,
   });
 
   @override
@@ -59,12 +61,19 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   void _navigateToNextScreen() {
-    if (widget.languageSelected && widget.categoriesSelected) {
-      Get.offAllNamed('/main');
-    } else if (widget.languageSelected) {
+    // Yeni flow: Language -> Onboarding -> Category -> Main
+    if (!widget.languageSelected) {
+      // Dil seçilmedi
+      Get.offAllNamed('/language');
+    } else if (!widget.hasSeenOnboarding) {
+      // Dil seçildi, onboarding gösterilmedi
+      Get.offAllNamed('/onboarding');
+    } else if (!widget.categoriesSelected) {
+      // Dil ve onboarding tamamlandı, kategori seçilmedi
       Get.offAllNamed('/category');
     } else {
-      Get.offAllNamed('/language');
+      // Tümü tamamlandı
+      Get.offAllNamed('/main');
     }
   }
 

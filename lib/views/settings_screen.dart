@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:filmexplore/colors.dart';
 import 'package:filmexplore/controllers/localization_controller.dart';
 import 'package:filmexplore/controllers/theme_controller.dart';
+import 'package:filmexplore/controllers/onboarding_controller.dart';
 import 'package:filmexplore/localization/app_localization.dart';
 import 'package:filmexplore/Services/notification_preference_service.dart';
+import 'package:filmexplore/views/onboarding_page.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -65,6 +67,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildNotificationSection(),
                     const SizedBox(height: 24),
                     _buildThemeSection(),
+                    const SizedBox(height: 24),
+                    _buildOnboardingSection(),
                     const SizedBox(height: 24),
                     _buildLanguageSection(),
                   ],
@@ -285,6 +289,94 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ));
   }
 
+  Widget _buildOnboardingSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizationController.translate('help_and_support'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: ProjectColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ProjectColors.surface, ProjectColors.surfaceHigh],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ProjectColors.border, width: 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: ProjectColors.secondary.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.help_outline,
+                  color: ProjectColors.secondary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localizationController.translate('app_walkthrough'),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: ProjectColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      localizationController.translate('walkthrough_confirm'),
+                      style: GoogleFonts.roboto(
+                        fontSize: 12,
+                        color: ProjectColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: _showOnboardingDialog,
+                icon: Icon(
+                  Icons.arrow_forward_ios,
+                  color: ProjectColors.primary,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showOnboardingDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return _OnboardingModalContent();
+      },
+    );
+  }
+
   Widget _buildLanguageSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,6 +528,156 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return 'assets/russian_flag.png';
       case AppLanguage.italian:
         return 'assets/italy_flag.png';
+    }
+  }
+}
+
+class _OnboardingModalContent extends StatefulWidget {
+  const _OnboardingModalContent();
+
+  @override
+  State<_OnboardingModalContent> createState() => _OnboardingModalContentState();
+}
+
+class _OnboardingModalContentState extends State<_OnboardingModalContent> {
+  late OnboardingController onboardingController;
+  late LocalizationController localizationController;
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    onboardingController = Get.find<OnboardingController>();
+    localizationController = Get.find<LocalizationController>();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  List<OnboardingPage> _getPages() {
+    return [
+      OnboardingPage(
+        icon: Icons.explore,
+        iconColor: ProjectColors.primary,
+        title: localizationController.translate('onboarding_explore_title'),
+        description: localizationController.translate('onboarding_explore_desc'),
+      ),
+      OnboardingPage(
+        icon: Icons.calendar_today,
+        iconColor: ProjectColors.secondary,
+        title: localizationController.translate('onboarding_schedule_title'),
+        description: localizationController.translate('onboarding_schedule_desc'),
+      ),
+      OnboardingPage(
+        icon: Icons.person,
+        iconColor: ProjectColors.primary,
+        title: localizationController.translate('onboarding_actors_title'),
+        description: localizationController.translate('onboarding_actors_desc'),
+      ),
+      OnboardingPage(
+        icon: Icons.theaters,
+        iconColor: ProjectColors.secondary,
+        title: localizationController.translate('onboarding_watch_title'),
+        description: localizationController.translate('onboarding_watch_desc'),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: BoxDecoration(
+        color: ProjectColors.surface,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Header
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  localizationController.translate('app_walkthrough'),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: ProjectColors.textPrimary,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Icon(
+                    Icons.close,
+                    color: ProjectColors.textSecondary,
+                    size: 24,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // PageView
+          Expanded(
+            child: PageView(
+              controller: _pageController,
+              children: _getPages(),
+            ),
+          ),
+          // Navigation Buttons
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    localizationController.translate('walkthrough_no'),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: ProjectColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: _nextPage,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ProjectColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  ),
+                  child: Text(
+                    localizationController.translate('onboarding_skip'),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _nextPage() {
+    if (_pageController.page! < 3) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      Navigator.pop(context);
     }
   }
 }

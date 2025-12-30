@@ -57,6 +57,30 @@ class AppLocalization {
       'language_subtitle': 'Tercih ettiğiniz dili seçerek başlayın',
       'continue': 'Devam Et',
 
+      // Onboarding
+      'onboarding_explore_title': 'Filmleri Keşfet',
+      'onboarding_explore_desc':
+          'Dünyanın dört bir yanından en yeni filmlerin geniş koleksiyonunun içinde dolaşın. Çeşitli türlerde binlerce film bulun.',
+      'onboarding_schedule_title': 'Filmlerinizi Planlayın',
+      'onboarding_schedule_desc':
+          'İzlemek istediğiniz filmi ekleyin ve belirttiğiniz tarih ve saate geldiğinde bildirim alın.',
+      'onboarding_actors_title': 'Oyuncu Bilgileri',
+      'onboarding_actors_desc':
+          'Favori oyunculara göz atın, biyografileri okuyun ve oynadıkları diğer filmleri keşfedin.',
+      'onboarding_watch_title': 'İzleme Seçenekleri',
+      'onboarding_watch_desc':
+          'Nerede izleyebileceğinizi bulun, film fragmanlarını izleyin ve tüm platformları görün.',
+      'onboarding_skip': 'Atla',
+      'onboarding_next': 'Sonraki',
+      'onboarding_previous': 'Önceki',
+      'onboarding_get_started': 'Başlayın',
+      'help_and_support': 'Yardım ve Destek',
+      'app_walkthrough': 'Uygulama Rehberi',
+      'walkthrough_confirm':
+          'Uygulamamızın özelliklerini öğrenmek için rehberi izlemek ister misiniz?',
+      'walkthrough_yes': 'Evet, Başla',
+      'walkthrough_no': 'İptal',
+
       // Category Selection
       'select_categories': 'Kategorileri Seç',
       'category_subtitle': 'Hoşgeldiniz! Zevkinize göre kategorileri seçin.',
@@ -202,6 +226,29 @@ class AppLocalization {
       'language_subtitle': 'Choose your preferred language to get started',
       'continue': 'Continue',
 
+      // Onboarding
+      'onboarding_explore_title': 'Explore Movies',
+      'onboarding_explore_desc':
+          'Browse a wide collection of the latest movies from around the world. Discover thousands of films in various genres.',
+      'onboarding_schedule_title': 'Schedule Your Movies',
+      'onboarding_schedule_desc':
+          'Add the movie you want to watch and get notified on the date and time you specify.',
+      'onboarding_actors_title': 'Actor Information',
+      'onboarding_actors_desc':
+          'Browse your favorite actors, read their biographies and discover other movies they have appeared in.',
+      'onboarding_watch_title': 'Where to Watch',
+      'onboarding_watch_desc':
+          'Find where you can watch, view movie trailers and see all available platforms.',
+      'onboarding_skip': 'Skip',
+      'onboarding_next': 'Next',
+      'onboarding_previous': 'Previous',
+      'onboarding_get_started': 'Get Started',
+      'help_and_support': 'Help & Support',
+      'app_walkthrough': 'App Walkthrough',
+      'walkthrough_confirm': 'Would you like to follow the guide to learn about our app features?',
+      'walkthrough_yes': 'Yes, Start',
+      'walkthrough_no': 'Cancel',
+
       // Category Selection
       'select_categories': 'Select Categories',
       'category_subtitle': 'Welcome! Choose categories according to your taste.',
@@ -346,6 +393,30 @@ class AppLocalization {
       'language_subtitle': 'Elige tu idioma preferido para comenzar',
       'continue': 'Continuar',
 
+      // Onboarding
+      'onboarding_explore_title': 'Explorar Películas',
+      'onboarding_explore_desc':
+          'Explora una amplia colección de las películas más recientes de todo el mundo. Descubre miles de películas en varios géneros.',
+      'onboarding_schedule_title': 'Planifica tus Películas',
+      'onboarding_schedule_desc':
+          'Agrega la película que deseas ver y recibe notificaciones en la fecha y hora que especifiques.',
+      'onboarding_actors_title': 'Información de Actores',
+      'onboarding_actors_desc':
+          'Explora tus actores favoritos, lee sus biografías y descubre otras películas en las que han actuado.',
+      'onboarding_watch_title': 'Dónde Ver',
+      'onboarding_watch_desc':
+          'Encuentra dónde puedes ver, visualiza trailers de películas y ve todas las plataformas disponibles.',
+      'onboarding_skip': 'Saltar',
+      'onboarding_next': 'Siguiente',
+      'onboarding_previous': 'Anterior',
+      'onboarding_get_started': 'Comenzar',
+      'help_and_support': 'Ayuda y Soporte',
+      'app_walkthrough': 'Tutorial de la Aplicación',
+      'walkthrough_confirm':
+          '¿Deseas seguir la guía para aprender sobre las características de nuestra app?',
+      'walkthrough_yes': 'Sí, Comenzar',
+      'walkthrough_no': 'Cancelar',
+
       // Category Selection
       'select_categories': 'Seleccionar Categorías',
       'category_subtitle': '¡Bienvenido! Elige categorías según tu gusto.',
@@ -488,6 +559,30 @@ class AppLocalization {
       'select_language': 'Sprache Wählen',
       'language_subtitle': 'Wählen Sie Ihre bevorzugte Sprache, um zu beginnen',
       'continue': 'Weiter',
+
+      // Onboarding
+      'onboarding_explore_title': 'Filme Erkunden',
+      'onboarding_explore_desc':
+          'Stöbern Sie in einer großen Sammlung der neuesten Filme aus der ganzen Welt. Entdecken Sie tausende Filme in verschiedenen Genres.',
+      'onboarding_schedule_title': 'Planen Sie Ihre Filme',
+      'onboarding_schedule_desc':
+          'Fügen Sie den Film hinzu, den Sie ansehen möchten, und erhalten Sie Benachrichtigungen zum angegebenen Datum und Zeit.',
+      'onboarding_actors_title': 'Schauspieler Informationen',
+      'onboarding_actors_desc':
+          'Erkunden Sie Ihre Lieblings-Schauspieler, lesen Sie ihre Biografien und entdecken Sie andere Filme, in denen sie aufgetreten sind.',
+      'onboarding_watch_title': 'Wo zu sehen',
+      'onboarding_watch_desc':
+          'Finden Sie heraus, wo Sie ansehen können, sehen Sie Film-Trailer an und sehen Sie alle verfügbaren Plattformen.',
+      'onboarding_skip': 'Überspringen',
+      'onboarding_next': 'Nächster',
+      'onboarding_previous': 'Vorheriger',
+      'onboarding_get_started': 'Anfangen',
+      'help_and_support': 'Hilfe und Support',
+      'app_walkthrough': 'App-Anleitung',
+      'walkthrough_confirm':
+          'Möchten Sie der Anleitung folgen, um mehr über die Funktionen unserer App zu erfahren?',
+      'walkthrough_yes': 'Ja, Anfangen',
+      'walkthrough_no': 'Abbrechen',
 
       // Category Selection
       'select_categories': 'Kategorien Wählen',
@@ -633,6 +728,30 @@ class AppLocalization {
       'language_subtitle': 'Choisissez votre langue préférée pour commencer',
       'continue': 'Continuer',
 
+      // Onboarding
+      'onboarding_explore_title': 'Explorez les Films',
+      'onboarding_explore_desc':
+          'Parcourez une large collection des films les plus récents du monde entier. Découvrez des milliers de films dans divers genres.',
+      'onboarding_schedule_title': 'Planifiez vos Films',
+      'onboarding_schedule_desc':
+          'Ajoutez le film que vous souhaitez regarder et recevez des notifications à la date et heure que vous spécifiez.',
+      'onboarding_actors_title': 'Informations sur les Acteurs',
+      'onboarding_actors_desc':
+          'Explorez vos acteurs préférés, lisez leurs biographies et découvrez d\'autres films dans lesquels ils ont joué.',
+      'onboarding_watch_title': 'Où Regarder',
+      'onboarding_watch_desc':
+          'Trouvez où vous pouvez regarder, visualisez les bandes-annonces des films et consultez toutes les plateformes disponibles.',
+      'onboarding_skip': 'Passer',
+      'onboarding_next': 'Suivant',
+      'onboarding_previous': 'Précédent',
+      'onboarding_get_started': 'Commencer',
+      'help_and_support': 'Aide et Support',
+      'app_walkthrough': 'Guide de l\'Application',
+      'walkthrough_confirm':
+          'Souhaitez-vous suivre le guide pour en savoir plus sur les fonctionnalités de notre application?',
+      'walkthrough_yes': 'Oui, Commencer',
+      'walkthrough_no': 'Annuler',
+
       // Category Selection
       'select_categories': 'Sélectionner les Catégories',
       'category_subtitle': 'Bienvenue! Choisissez les catégories selon votre goût.',
@@ -777,6 +896,30 @@ class AppLocalization {
       'language_subtitle': 'Выберите предпочитаемый язык для начала работы',
       'continue': 'Продолжить',
 
+      // Onboarding
+      'onboarding_explore_title': 'Исследуйте Фильмы',
+      'onboarding_explore_desc':
+          'Просмотрите широкую коллекцию последних фильмов со всего мира. Откройте тысячи фильмов в разных жанрах.',
+      'onboarding_schedule_title': 'Планируйте Ваши Фильмы',
+      'onboarding_schedule_desc':
+          'Добавьте фильм, который вы хотите смотреть, и получайте уведомления в указанную вами дату и время.',
+      'onboarding_actors_title': 'Информация об Актерах',
+      'onboarding_actors_desc':
+          'Изучайте своих любимых актеров, читайте их биографии и открывайте другие фильмы, в которых они снимались.',
+      'onboarding_watch_title': 'Где Смотреть',
+      'onboarding_watch_desc':
+          'Найдите, где можно смотреть, посмотрите трейлеры фильмов и ознакомьтесь со всеми доступными платформами.',
+      'onboarding_skip': 'Пропустить',
+      'onboarding_next': 'Далее',
+      'onboarding_previous': 'Назад',
+      'onboarding_get_started': 'Начать',
+      'help_and_support': 'Помощь и Поддержка',
+      'app_walkthrough': 'Руководство Приложения',
+      'walkthrough_confirm':
+          'Хотите ли вы следовать руководству, чтобы узнать о возможностях нашего приложения?',
+      'walkthrough_yes': 'Да, Начать',
+      'walkthrough_no': 'Отмена',
+
       // Category Selection
       'select_categories': 'Выберите Категории',
       'category_subtitle': 'Добро пожаловать! Выберите категории по своему вкусу.',
@@ -920,6 +1063,30 @@ class AppLocalization {
       'select_language': 'Seleziona Lingua',
       'language_subtitle': 'Scegli la tua lingua preferita per iniziare',
       'continue': 'Continua',
+
+      // Onboarding
+      'onboarding_explore_title': 'Esplora Film',
+      'onboarding_explore_desc':
+          'Sfoglia un\'ampia collezione dei film più recenti da tutto il mondo. Scopri migliaia di film in vari generi.',
+      'onboarding_schedule_title': 'Pianifica i tuoi Film',
+      'onboarding_schedule_desc':
+          'Aggiungi il film che desideri guardare e ricevi notifiche alla data e ora specificate.',
+      'onboarding_actors_title': 'Informazioni sugli Attori',
+      'onboarding_actors_desc':
+          'Esplora i tuoi attori preferiti, leggi le loro biografie e scopri altri film in cui hanno recitato.',
+      'onboarding_watch_title': 'Dove Guardare',
+      'onboarding_watch_desc':
+          'Scopri dove puoi guardare, visualizza i trailer dei film e consulta tutte le piattaforme disponibili.',
+      'onboarding_skip': 'Salta',
+      'onboarding_next': 'Avanti',
+      'onboarding_previous': 'Indietro',
+      'onboarding_get_started': 'Inizia',
+      'help_and_support': 'Aiuto e Supporto',
+      'app_walkthrough': 'Guida dell\'Applicazione',
+      'walkthrough_confirm':
+          'Desideri seguire la guida per conoscere le funzionalità della nostra app?',
+      'walkthrough_yes': 'Sì, Inizia',
+      'walkthrough_no': 'Annulla',
 
       // Category Selection
       'select_categories': 'Seleziona Categorie',
