@@ -10,7 +10,11 @@ class AdController extends GetxController {
 
   // Detay sayfası ziyaret sayacı
   final RxInt detailPageVisitCount = 0.obs;
-  static const int showAdAfterVisits = 3; // 3 tıklamada bir reklam göster
+  static const int showAdAfterVisits = 5; // 5 tıklamada bir reklam göster
+
+  // Film takvime ekleme sayacı
+  final RxInt addedMoviesCount = 0.obs;
+  static const int showAdAfterMovieAdds = 2; // 2 film eklendikten sonra reklam göster
 
   // AdMob Geçiş Reklamı ID'si
   // Production ID (gerçek reklam)
@@ -54,6 +58,16 @@ class AdController extends GetxController {
     if (detailPageVisitCount.value >= showAdAfterVisits) {
       showInterstitialAd();
       detailPageVisitCount.value = 0; // Sayacı sıfırla
+    }
+  }
+
+  // Film ekleme sayacını artır ve gerekirse reklam göster
+  void incrementAddedMoviesCount() {
+    addedMoviesCount.value++;
+
+    if (addedMoviesCount.value >= showAdAfterMovieAdds) {
+      showInterstitialAd();
+      addedMoviesCount.value = 0; // Sayacı sıfırla
     }
   }
 

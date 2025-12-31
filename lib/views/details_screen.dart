@@ -502,8 +502,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
           await _saveMovieToCalendar(fullDateTime);
           _showSuccessMessage(context, fullDateTime);
 
-          // Sonra reklam göster
-          await _adController.showInterstitialAd();
+          // Film ekleme sayacını artır
+          _adController.incrementAddedMoviesCount();
         }
       }
     } catch (e) {
