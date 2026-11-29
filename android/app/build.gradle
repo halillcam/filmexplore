@@ -39,34 +39,23 @@ android {
     }
 
     signingConfigs {
-        debug {
-            keyAlias = keystorePropertiesFile.exists() ? keystoreProperties['keyAlias'] ?: 'androiddebugkey' : 'androiddebugkey'
-            keyPassword = keystorePropertiesFile.exists() ? keystoreProperties['keyPassword'] ?: 'android' : 'android'
-            storeFile = keystorePropertiesFile.exists() && keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : file("${System.getProperty('user.home')}/.android/debug.keystore")
-            storePassword = keystorePropertiesFile.exists() ? keystoreProperties['storePassword'] ?: 'android' : 'android'
-        }
-        release {
-            if (keystorePropertiesFile.exists()) {
+        // Debug derlemeler Android'in varsayılan debug anahtarını kullanır.
+        // Release yalnızca android/key.properties ile imzalanır; dosya yoksa
+        // derleme aşağıdaki kontrolde durur (debug anahtarıyla imzalı paket
+        // Play Store'a yüklenemez).
+        if (keystorePropertiesFile.exists()) {
+            release {
                 keyAlias = keystoreProperties['keyAlias']
                 keyPassword = keystoreProperties['keyPassword']
-                storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storeFile = file(keystoreProperties['storeFile'])
                 storePassword = keystoreProperties['storePassword']
-            } else {
-                // Fallback to debug keystore if release keystore not configured
-                keyAlias = keystoreProperties['keyAlias'] ?: 'androiddebugkey'
-                keyPassword = keystoreProperties['keyPassword'] ?: 'android'
-                storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : file("${System.getProperty('user.home')}/.android/debug.keystore")
-                storePassword = keystoreProperties['storePassword'] ?: 'android'
             }
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.debug
-        }
         release {
-            signingConfig = signingConfigs.release
+            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -76,6 +65,15 @@ android {
 
 flutter {
     source = "../.."
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def buildsRelease = graph.allTasks.any { it.name.toLowerCase().contains("release") }
+    if (buildsRelease && !keystorePropertiesFile.exists()) {
+        throw new GradleException(
+            "android/key.properties bulunamadı. Release derlemesi Play Store'a yüklenecek " +
+            "upload anahtarıyla imzalanmalı; android/key.properties.example dosyasına bakın.")
+    }
 }
 
 dependencies {

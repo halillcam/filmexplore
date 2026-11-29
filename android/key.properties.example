@@ -1,0 +1,8 @@
+# Bu dosyayı android/key.properties olarak kopyalayıp değerleri doldurun.
+# key.properties ve .jks dosyası git'e EKLENMEZ (android/.gitignore).
+#
+# storeFile yolu android/app klasörüne göredir.
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=upload-keystore.jks

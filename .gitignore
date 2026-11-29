@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gizli derleme değişkenleri (TMDB API anahtarı)
+/env/env.json
+
+# Upload sertifikası (Play Console için, gizli değil)
+/android/upload_certificate.pem
+
+# Claude Code yerel ayarları
+/.claude/

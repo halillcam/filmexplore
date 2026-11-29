@@ -1,0 +1,70 @@
+<tr-TR>
+Filmexplore 2.0 yayında! Uygulamayı baştan yeniledik:
+• Yepyeni tasarım: büyük afişler, yeni alt menü, koyu, açık ve sistem teması
+• Listem: beğendiğin filmleri tek dokunuşla kaydet
+• Ana sayfada yeni bölümler: Vizyonda ve En yüksek puanlılar
+• Daha hızlı açılış, daha akıcı kaydırma, daha az veri kullanımı
+• Hatırlatıcılar için izin artık yalnızca gerektiğinde isteniyor
+• Bağlantı sorunlarında "Tekrar dene" ekranı
+• Takvim kayıtların ve ayarların korunur
+</tr-TR>
+<en-US>
+Filmexplore 2.0 is here! We rebuilt the app from the ground up:
+• Brand-new design: big posters, new bottom navigation, dark, light and system themes
+• My List: save movies you like with one tap
+• New home sections: Now playing and Top rated
+• Faster startup, smoother scrolling, less data usage
+• Reminder permission is now asked only when needed
+• "Try again" screen when the connection fails
+• Your calendar and settings are kept
+</en-US>
+<es-ES>
+¡Llega Filmexplore 2.0! Hemos renovado la app por completo:
+• Nuevo diseño: pósteres grandes, nueva navegación inferior, tema oscuro, claro y del sistema
+• Mi lista: guarda tus películas favoritas con un toque
+• Nuevas secciones: En cartelera y Mejor valoradas
+• Inicio más rápido, desplazamiento más fluido y menos datos
+• El permiso de recordatorios solo se pide cuando hace falta
+• Pantalla "Reintentar" si falla la conexión
+• Se conservan tu calendario y tus ajustes
+</es-ES>
+<de-DE>
+Filmexplore 2.0 ist da! Wir haben die App komplett erneuert:
+• Neues Design: große Poster, neue Navigation, dunkles, helles und System-Design
+• Meine Liste: Filme mit einem Tippen speichern
+• Neue Bereiche: Im Kino und Am besten bewertet
+• Schnellerer Start, flüssigeres Scrollen, weniger Datenverbrauch
+• Die Berechtigung für Erinnerungen wird nur bei Bedarf abgefragt
+• „Erneut versuchen“-Ansicht bei Verbindungsproblemen
+• Dein Kalender und deine Einstellungen bleiben erhalten
+</de-DE>
+<fr-FR>
+Filmexplore 2.0 est là ! Nous avons entièrement repensé l'application :
+• Nouveau design : grandes affiches, nouvelle navigation, thème sombre, clair et système
+• Ma liste : enregistrez vos films préférés en un geste
+• Nouvelles sections : À l'affiche et Les mieux notés
+• Démarrage plus rapide, défilement plus fluide, moins de données
+• L'autorisation des rappels n'est demandée qu'au besoin
+• Écran « Réessayer » en cas de problème de connexion
+• Votre calendrier et vos réglages sont conservés
+</fr-FR>
+<ru-RU>
+Filmexplore 2.0 уже здесь! Мы полностью обновили приложение:
+• Новый дизайн: крупные постеры, новое нижнее меню, тёмная, светлая и системная темы
+• Мой список: сохраняйте фильмы одним касанием
+• Новые разделы: Сейчас в кино и Лучшие по рейтингу
+• Быстрый запуск, плавная прокрутка, меньше трафика
+• Разрешение на напоминания запрашивается только при необходимости
+• Экран «Повторить» при проблемах с сетью
+• Ваш календарь и настройки сохранены
+</ru-RU>
+<it-IT>
+Filmexplore 2.0 è arrivato! Abbiamo rinnovato l'app da zero:
+• Nuovo design: locandine grandi, nuova navigazione, tema scuro, chiaro e di sistema
+• La mia lista: salva i film che ti piacciono con un tocco
+• Nuove sezioni: Al cinema e I più votati
+• Avvio più veloce, scorrimento più fluido, meno dati
+• Il permesso per i promemoria viene chiesto solo quando serve
+• Schermata "Riprova" in caso di problemi di connessione
+• Calendario e impostazioni vengono mantenuti
+</it-IT>
