@@ -2,7 +2,7 @@ import 'package:filmexplore/core/constants/app_constants.dart';
 import 'package:filmexplore/core/extensions/context_extensions.dart';
 import 'package:filmexplore/core/routes/app_routes.dart';
 import 'package:filmexplore/core/utils/link_opener.dart';
-import 'package:filmexplore/features/onboarding/presentation/widgets/brand_logo.dart';
+import 'package:filmexplore/core/widgets/brand_logo.dart';
 import 'package:filmexplore/features/schedule/presentation/cubit/schedule_cubit.dart';
 import 'package:filmexplore/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:filmexplore/features/settings/presentation/cubit/settings_state.dart';
@@ -96,7 +96,7 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              const BrandLogo(size: 22),
+              const BrandLogo(height: 64),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(

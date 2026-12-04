@@ -21,7 +21,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navCalendar => 'Calendario';
 
   @override
-  String get navSettings => 'Impostazioni';
+  String get navSettings => 'Opzioni';
 
   @override
   String get chooseLanguageTitle => 'Scegli la lingua';

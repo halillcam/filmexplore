@@ -14,7 +14,7 @@ abstract final class AdsConfig {
   /// Debug derlemelerde her zaman Google'ın test reklam kimlikleri kullanılır.
   static bool get useTestIds => kDebugMode;
 
-  static const int interstitialEveryNDetailOpens = 5;
+  static const int interstitialEveryNDetailOpens = 3;
 
   static const String _bannerProd = 'ca-app-pub-9006108111281385/2638470651';
   static const String _interstitialProd = 'ca-app-pub-9006108111281385/3672528332';

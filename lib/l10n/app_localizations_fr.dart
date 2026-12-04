@@ -164,13 +164,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get viewAllOptions => 'Voir toutes les options';
 
   @override
-  String get watchTrailer => 'Voir la bande-annonce';
+  String get watchTrailer => 'Bande-annonce';
 
   @override
-  String get addToCalendar => 'Ajouter au calendrier';
+  String get addToCalendar => 'Planifier';
 
   @override
-  String get inCalendar => 'Dans le calendrier';
+  String get inCalendar => 'Planifié';
 
   @override
   String get addToWatchlist => 'Ajouter à ma liste';

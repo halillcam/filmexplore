@@ -15,7 +15,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navSearch => 'Поиск';
 
   @override
-  String get navWatchlist => 'Мой список';
+  String get navWatchlist => 'Список';
 
   @override
   String get navCalendar => 'Календарь';
@@ -166,7 +166,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get viewAllOptions => 'Все варианты';
 
   @override
-  String get watchTrailer => 'Смотреть трейлер';
+  String get watchTrailer => 'Трейлер';
 
   @override
   String get addToCalendar => 'В календарь';

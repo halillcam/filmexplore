@@ -3,7 +3,7 @@ import json, sys, urllib.request, urllib.parse, datetime, os
 
 env_path, out_dir = sys.argv[1], sys.argv[2]
 KEY = json.load(open(env_path))["TMDB_API_KEY"]
-LANGS = {"tr": "tr-TR", "en": "en-US"}
+LANGS = {"tr": "TR", "en": "US", "es": "ES", "de": "DE", "fr": "FR", "ru": "RU", "it": "IT"}
 WATCHLIST = [693134, 157336, 872585, 155, 27205, 569094, 545611, 324857, 496243]
 WATCHED = [157336]
 
@@ -24,9 +24,10 @@ def to_movie(j):
 
 
 now = datetime.datetime.now().replace(second=0, microsecond=0)
-for code, tmdb_lang in LANGS.items():
+for code, region in LANGS.items():
+    tmdb_lang = f"{code}-{region}"
     watch = [to_movie(get(f"/movie/{mid}", language=tmdb_lang)) for mid in WATCHLIST]
-    upcoming = get("/movie/upcoming", language=tmdb_lang, region="TR" if code == "tr" else "US")["results"]
+    upcoming = get("/movie/upcoming", language=tmdb_lang, region=region)["results"]
     upcoming = [m for m in upcoming if m.get("poster_path")][:3]
     times = [now + datetime.timedelta(days=1, hours=21 - now.hour),
              now + datetime.timedelta(days=3, hours=20 - now.hour, minutes=30 - now.minute),
@@ -48,4 +49,4 @@ for code, tmdb_lang in LANGS.items():
     storage = {f"flutter.{k}": json.dumps(v, ensure_ascii=False) for k, v in prefs.items()}
     json.dump(storage, open(os.path.join(out_dir, f"seed_{code}.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
-    print(code, [m["title"] for m in watch][:3], [s["movie"]["title"] for s in schedule])
+    print(code, "ok")

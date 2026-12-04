@@ -20,7 +20,6 @@ load || exit 1
 "$PY" "$S/cdp.py" shot "${LANG_CODE}_1_home"
 "$PY" "$S/cdp.py" click 120 840 wait 1 click 200 45 wait 1 type "dune" wait 4 shot "${LANG_CODE}_3_search"
 "$PY" "$S/cdp.py" click 200 278 wait 5 shot "${LANG_CODE}_2_detail"
-"$PY" "$S/cdp.py" wheel 200 500 560 wait 2 click 57 735 wait 5 shot "${LANG_CODE}_4_actor"
 load || exit 1
-"$PY" "$S/cdp.py" click 200 840 wait 3 shot "${LANG_CODE}_5_watchlist"
-"$PY" "$S/cdp.py" click 280 840 wait 3 shot "${LANG_CODE}_6_calendar"
+"$PY" "$S/cdp.py" click 200 840 wait 3 shot "${LANG_CODE}_4_watchlist"
+"$PY" "$S/cdp.py" click 280 840 wait 3 shot "${LANG_CODE}_5_calendar"

@@ -22,21 +22,34 @@ class LanguageOptionTile extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: selected ? colors.primary.withValues(alpha: 0.14) : colors.surfaceContainerHigh,
+        color: selected
+            ? colors.primary.withValues(alpha: 0.14)
+            : colors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: selected ? colors.primary : Colors.transparent, width: 1.5),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
-        leading: Text(language.flag, style: const TextStyle(fontSize: 26)),
-        title: Text(
-          language.nativeName,
-          style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+        border: Border.all(
+          color: selected ? colors.primary : Colors.transparent,
+          width: 1.5,
         ),
-        trailing: selected
-            ? Icon(Icons.check_circle_rounded, color: colors.primary)
-            : Icon(Icons.circle_outlined, color: colors.outline),
+      ),
+      // ListTile mürekkep efekti ve renkleri için kendi Material katmanı gerekir.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          onTap: onTap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          ),
+          leading: Text(language.flag, style: const TextStyle(fontSize: 26)),
+          title: Text(
+            language.nativeName,
+            style: context.text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          trailing: selected
+              ? Icon(Icons.check_circle_rounded, color: colors.primary)
+              : Icon(Icons.circle_outlined, color: colors.outline),
+        ),
       ),
     );
   }

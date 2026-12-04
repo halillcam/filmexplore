@@ -1,4 +1,5 @@
 import 'package:filmexplore/core/extensions/context_extensions.dart';
+import 'package:filmexplore/core/widgets/ad_banner.dart';
 import 'package:filmexplore/core/widgets/section_header.dart';
 import 'package:filmexplore/core/widgets/state_views.dart';
 import 'package:filmexplore/features/schedule/data/schedule_item.dart';
@@ -72,6 +73,7 @@ class SchedulePage extends StatelessWidget {
                 ),
             ],
           ),
+          bottomNavigationBar: const AdBanner(),
           body: items.isEmpty
               ? MessageView(
                   icon: Icons.event_note_outlined,

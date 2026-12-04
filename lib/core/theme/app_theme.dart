@@ -90,6 +90,7 @@ abstract final class AppTheme {
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => base.textTheme.labelSmall?.copyWith(
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: states.contains(WidgetState.selected) ? AppColors.primary : onSurfaceMuted,
           ),

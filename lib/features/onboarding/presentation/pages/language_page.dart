@@ -2,7 +2,7 @@ import 'package:filmexplore/core/constants/app_constants.dart';
 import 'package:filmexplore/core/constants/app_languages.dart';
 import 'package:filmexplore/core/extensions/context_extensions.dart';
 import 'package:filmexplore/core/routes/app_routes.dart';
-import 'package:filmexplore/features/onboarding/presentation/widgets/brand_logo.dart';
+import 'package:filmexplore/core/widgets/brand_logo.dart';
 import 'package:filmexplore/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:filmexplore/features/settings/presentation/cubit/settings_state.dart';
 import 'package:filmexplore/features/settings/presentation/widgets/language_option_tile.dart';
@@ -31,7 +31,7 @@ class LanguagePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xxl),
-              const BrandLogo(),
+              const BrandLogo(height: 110),
               const SizedBox(height: AppSpacing.xl),
               Text(
                 context.l10n.chooseLanguageTitle,

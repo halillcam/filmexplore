@@ -8,8 +8,8 @@ Uygulama Flutter ile yazılmıştır, veriyi [TMDB](https://www.themoviedb.org/)
   <img src="store/screenshots/tr/01_home.png" width="19%" alt="Keşfet" />
   <img src="store/screenshots/tr/02_detail.png" width="19%" alt="Film detayı" />
   <img src="store/screenshots/tr/03_search.png" width="19%" alt="Arama" />
-  <img src="store/screenshots/tr/05_watchlist.png" width="19%" alt="Listem" />
-  <img src="store/screenshots/tr/06_calendar.png" width="19%" alt="Takvim" />
+  <img src="store/screenshots/tr/04_watchlist.png" width="19%" alt="Listem" />
+  <img src="store/screenshots/tr/05_calendar.png" width="19%" alt="Takvim" />
 </p>
 
 ## Özellikler
@@ -133,7 +133,7 @@ TMDB API anahtarı koda ve depoya yazılmaz; derleme sırasında git dışında 
 
 ## Mağaza dosyaları
 
-`store/` klasörü Play Store'a ait dosyaları içerir: 7 dilde sürüm notları, Türkçe ve İngilizce 1080×1920 mağaza görselleri ve bu görselleri uygulamanın gerçek verisiyle yeniden üreten script'ler.
+`store/` klasörü Play Store'a ait dosyaları içerir: 7 dilde sürüm notları, 7 dilde 1080×1920 mağaza görselleri ve bu görselleri uygulamanın gerçek verisiyle yeniden üreten script'ler.
 
 ## Veri kaynağı
 

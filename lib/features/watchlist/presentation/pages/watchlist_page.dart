@@ -1,4 +1,5 @@
 import 'package:filmexplore/core/extensions/context_extensions.dart';
+import 'package:filmexplore/core/widgets/ad_banner.dart';
 import 'package:filmexplore/core/widgets/state_views.dart';
 import 'package:filmexplore/features/movies/data/models/movie.dart';
 import 'package:filmexplore/features/movies/presentation/widgets/movie_grid.dart';
@@ -14,6 +15,7 @@ class WatchlistPage extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: Text(l10n.watchlistTitle)),
+      bottomNavigationBar: const AdBanner(),
       body: BlocBuilder<WatchlistCubit, List<Movie>>(
         builder: (context, movies) {
           if (movies.isEmpty) {
