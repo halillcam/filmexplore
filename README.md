@@ -133,7 +133,7 @@ TMDB API anahtarı koda ve depoya yazılmaz; derleme sırasında git dışında 
 
 ## Mağaza dosyaları
 
-`store/` klasörü Play Store'a ait dosyaları içerir: 7 dilde sürüm notları, 7 dilde 1080×1920 mağaza görselleri ve bu görselleri uygulamanın gerçek verisiyle yeniden üreten script'ler.
+`store/` klasörü Play Store'a ait dosyaları içerir: 7 dilde sürüm notları, 7 dilde 1080×1920 mağaza görselleri, 7 dilde 1024×500 öne çıkan grafik (banner) ve bu görselleri uygulamanın gerçek verisiyle yeniden üreten script'ler.
 
 ## Veri kaynağı
 
